@@ -1,0 +1,72 @@
+@font-face { font-family: "EB Garamond"; src: url("/fonts/EBGaramond.woff2") format("woff2"); font-weight: 400 800; font-style: normal; font-display: swap; }
+:root {
+  --paper: #fffff8; --ink: #111111; --muted: #6b6b6b; --rule: #d1d5db; --faint: #e5e7eb;
+  --red: #8b0000; --green: #2a623d;
+  --serif: "EB Garamond", et-book, Palatino, "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --color-hui: #b07d1a;
+  --color-saving: #1f3a5f;
+  --color-hui-soft: color-mix(in srgb, var(--color-hui) 14%, var(--paper));
+  --color-saving-soft: color-mix(in srgb, var(--color-saving) 7%, var(--paper));
+  --size-control: 36px;
+}
+
+@media (pointer: coarse) {
+  :root { --size-control: 44px; }
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 20px/1.5 var(--serif); -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { margin: 0; font-weight: 400; text-wrap: balance; }
+h1 { font-size: clamp(44px, 6vw, 64px); line-height: 1.05; letter-spacing: -0.01em; }
+h2 { font-size: 30px; line-height: 1.2; }
+h3 { font-size: 22px; line-height: 1.25; }
+:is(h2, h3) small { font-size: inherit; }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+details { border-bottom: 1px dotted var(--rule); padding: 8px 0; }
+summary { cursor: pointer; }
+
+.pos { color: var(--green); }
+.neg { color: var(--red); }
+.dim { color: var(--muted); }
+.na { color: var(--muted); font-style: italic; }
+.unit { font-size: 0.75em; opacity: 0.65; }
+.change { white-space: nowrap; }
+.change.good { color: var(--green); }
+.change.bad { color: var(--red); }
+.change .arrow { font-size: 0.65em; margin-right: 0.3em; }
+.figure { font-weight: 600; }
+.badge { font-family: var(--mono); font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--green); margin-left: 6px; vertical-align: 2px; white-space: nowrap; }
+.sub { margin: 0; color: var(--muted); font-size: 17px; max-width: 760px; }
+
+.page { max-width: 1360px; margin: 0 auto; padding: 28px 48px 80px; display: flex; flex-direction: column; gap: 48px; }
+.page-head { display: flex; flex-direction: column; gap: 6px; }
+.eyebrow { font-size: 22px; }
+.lead { margin: 4px 0 0; font-size: 17px; max-width: 640px; }
+a.back { width: fit-content; font-size: 13px; text-decoration: none; color: var(--muted); }
+a.back:hover { color: var(--ink); }
+
+.layout { display: grid; gap: 48px; align-items: start; }
+.results { display: flex; flex-direction: column; gap: 48px; min-width: 0; }
+.verdict { margin: 0; padding: 14px 0; border-top: 1px dotted var(--ink); border-bottom: 1px dotted var(--ink); font-size: 24px; line-height: 1.35; }
+.verdict b { font-weight: 600; }
+.chart-card, .ref-card { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+
+table { border-collapse: collapse; width: 100%; font-size: 17px; font-variant-numeric: lining-nums tabular-nums; }
+th, td { padding: 6px 12px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--faint); }
+thead th { font-weight: 400; font-family: var(--mono); font-size: 11px; color: var(--muted); border-bottom: 1px solid var(--ink); vertical-align: bottom; }
+th:first-child, td:first-child { text-align: left; position: sticky; left: 0; background: var(--paper); }
+tbody th { font-weight: 400; }
+
+@media (min-width: 840px) {
+  .layout { grid-template-columns: 320px minmax(0, 1fr); }
+  .panel { position: sticky; top: var(--panel-top, 16px); }
+}
+
+@media (max-width: 960px) {
+  body { font-size: 18px; }
+  .page { padding: 20px max(20px, env(safe-area-inset-right, 0px)) 48px max(20px, env(safe-area-inset-left, 0px)); gap: 36px; }
+}

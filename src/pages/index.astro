@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import InputsPanel from '../components/InputsPanel.astro';
+import Results from '../components/Results.astro';
+import Charts from '../components/Charts.astro';
+import Explain from '../components/Explain.astro';
+---
+<Base title="Hụi hay gửi tiết kiệm" description="So sánh lời khi chơi hụi bỏ thăm và khi gửi tiết kiệm ngân hàng, theo từng tháng hốt.">
+  <header class="page-head">
+    <div class="eyebrow">So sánh hụi và gửi tiết kiệm</div>
+    <h1>Có tiền nhàn rỗi mỗi tháng: gửi tiết kiệm hay chơi hụi?</h1>
+    <p class="lead">Chọn tháng hốt và so lời với gửi tiết kiệm. Cách tính hụi khớp với số tiền trong bản án của tòa. Lãi tiết kiệm tính riêng cho từng lần gửi, theo Thông tư 14/2017/TT-NHNN. Đơn vị: triệu đồng, trừ số có dấu %.</p>
+  </header>
+  <div class="layout">
+    <InputsPanel />
+    <main class="results">
+      <p id="verdict" class="verdict" aria-live="polite"></p>
+      <Charts />
+      <Results />
+    </main>
+  </div>
+  <Explain />
+  <script>
+    import '../scripts/app';
+  </script>
+</Base>

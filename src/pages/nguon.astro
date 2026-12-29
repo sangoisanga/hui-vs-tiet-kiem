@@ -1,0 +1,116 @@
+---
+import Base from '../layouts/Base.astro';
+import { formatRate } from '../lib/explain';
+import { COURT_CASES } from '../lib/fixtures/court-cases';
+import { DEFAULT_OFFERS, HU_MUC_TIEU_AVERAGE_END, HU_MUC_TIEU_AVERAGE_MONTHS, HU_MUC_TIEU_BANDS, HU_MUC_TIEU_BANK, HU_MUC_TIEU_LABEL, HU_MUC_TIEU_SHEETS, PROMO_OFFERS, formatMonths, type Offer } from '../lib/rates';
+import { buildNumberHtml } from '../lib/number-view';
+import { LEGAL_REFERENCES, SOURCES } from '../lib/sources';
+
+const home = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
+const amount = (dong: number) => dong.toLocaleString('vi-VN');
+const offerRows = (offers: Offer[], usage: string) => offers.map((offer) => ({ ...offer, source: SOURCES[offer.sourceId], usage }));
+const rows = [...offerRows(DEFAULT_OFFERS, 'Săn lãi cao nhất'), ...offerRows(PROMO_OFFERS, 'Không dùng mặc định')];
+const averageEnd = new Date(HU_MUC_TIEU_AVERAGE_END).toLocaleDateString('vi-VN', { timeZone: 'UTC' });
+---
+<Base title="Nguồn tham khảo" description="Biểu lãi suất, văn bản pháp luật và bản án dùng để tính trên trang so sánh hụi và gửi tiết kiệm.">
+  <header class="page-head">
+    <a class="back" href={home}>← Về trang so sánh</a>
+    <div class="eyebrow">Đối chiếu số liệu</div>
+    <h1>Nguồn tham khảo</h1>
+    <p class="lead">Trang so sánh chỉ ghi nhãn chung như "Ngân hàng A". Trang này ghi tên ngân hàng, ngày công bố và đường dẫn để bạn tự kiểm tra từng con số.</p>
+  </header>
+
+  <section class="ref-card" aria-labelledby="offers-title">
+    <h2 id="offers-title">Lãi suất ngân hàng</h2>
+    <p class="sub">Lãi trả cuối kỳ, kênh online, %/năm. Dòng "chưa kiểm chứng" lấy từ tin tổng hợp, chưa đối chiếu với biểu chính thức.</p>
+    <div class="ref-table">
+      <table>
+        <thead><tr><th scope="col">Nhãn trên trang</th><th scope="col">Ngân hàng</th><th scope="col">Kỳ hạn</th><th scope="col">Lãi suất</th><th scope="col">Tối thiểu<br>đồng</th><th scope="col">Dùng cho</th><th scope="col">Nguồn</th></tr></thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr>
+              <th scope="row">{row.label}</th>
+              <td>{row.bank}</td>
+              <td>{formatMonths(row.months)}</td>
+              <td class="num" set:html={buildNumberHtml(formatRate(row.ratePercent))} />
+              <td class="num">{amount(row.minAmount)}</td>
+              <td>{row.usage}</td>
+              <td><a href={row.source.url} target="_blank" rel="noopener">{row.source.publisher}, {row.source.date}</a>{row.source.verified ? null : <span class="flag">chưa kiểm chứng</span>}</td>
+            </tr>
+          ))}
+          {HU_MUC_TIEU_BANDS.map((band) => (
+            <tr>
+              <th scope="row">{HU_MUC_TIEU_LABEL}</th>
+              <td>{HU_MUC_TIEU_BANK}</td>
+              <td>{band.minDays}–{band.maxDays} ngày</td>
+              <td class="num" set:html={buildNumberHtml(formatRate(band.ratePercent))} />
+              <td class="num na">n/a</td>
+              <td>Hũ mục tiêu</td>
+              <td><a href="#hu-muc-tieu-sheets">Bình quân {HU_MUC_TIEU_SHEETS.length} biểu VPBank</a></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="ref-card" aria-labelledby="hu-muc-tieu-sheets">
+    <h2 id="hu-muc-tieu-sheets">Biểu lãi hũ mục tiêu dùng để tính bình quân</h2>
+    <p class="sub">Lãi mỗi kỳ hạn là bình quân theo ngày trong {HU_MUC_TIEU_AVERAGE_MONTHS} tháng trước ngày {averageEnd}. Mỗi biểu được tính theo số ngày áp dụng, đến ngày có biểu mới. Mục 10 của mỗi biểu, %/năm.</p>
+    <div class="ref-table">
+      <table>
+        <thead><tr><th scope="col">Áp dụng từ</th>{HU_MUC_TIEU_BANDS.map((band) => <th scope="col">{band.minDays}–{band.maxDays} ngày</th>)}</tr></thead>
+        <tbody>
+          {HU_MUC_TIEU_SHEETS.map((sheet) => (
+            <tr>
+              <th scope="row"><a href={SOURCES[sheet.sourceId].url} target="_blank" rel="noopener">{SOURCES[sheet.sourceId].date}</a></th>
+              {sheet.ratePercents.map((ratePercent) => <td class="num" set:html={buildNumberHtml(formatRate(ratePercent))} />)}
+            </tr>
+          ))}
+          <tr>
+            <th scope="row">Bình quân</th>
+            {HU_MUC_TIEU_BANDS.map((band) => <td class="num" set:html={buildNumberHtml(formatRate(band.ratePercent))} />)}
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="ref-card" aria-labelledby="sources-title">
+    <h2 id="sources-title">Tài liệu ngân hàng</h2>
+    <ul class="ref-list">
+      {Object.values(SOURCES).map((source) => (
+        <li><a href={source.url} target="_blank" rel="noopener">{source.title}</a><span>{source.publisher} · {source.date}{source.verified ? '' : ' · chưa kiểm chứng'}</span></li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="ref-card" aria-labelledby="legal-title">
+    <h2 id="legal-title">Văn bản pháp luật</h2>
+    <ul class="ref-list">
+      {LEGAL_REFERENCES.map((reference) => (
+        <li><a href={reference.url} target="_blank" rel="noopener">{reference.title}</a><span>{reference.note}</span></li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="ref-card" aria-labelledby="court-title">
+    <h2 id="court-title">Bản án dùng để kiểm tra cách tính hụi</h2>
+    <p class="sub">Trang tính tiền hốt bằng (k − 1) × mức hụi + (số phần − k) × (mức hụi − thăm) − tiền cò, với k là tháng hốt. Kết quả khớp từng đồng với trích dẫn dưới đây.</p>
+    <ul class="ref-list">
+      {COURT_CASES.map((courtCase) => (
+        <li><a href={courtCase.source} target="_blank" rel="noopener">{courtCase.name}</a><span>"{courtCase.quote}" = <b class="figure">{amount(courtCase.expectedPot)} đồng</b></span></li>
+      ))}
+    </ul>
+  </section>
+</Base>
+
+<style is:global>
+  .ref-table { overflow-x: auto; }
+  .ref-table th, .ref-table td { text-align: left; vertical-align: top; }
+  .ref-table .num { text-align: right; }
+  .ref-table td.na { background: repeating-linear-gradient(135deg, transparent 0 5px, color-mix(in srgb, var(--muted) 22%, transparent) 5px 6px); }
+  .flag { margin-left: 6px; padding: 1px 4px; border: 1px solid var(--rule); border-radius: 3px; font-family: var(--mono); font-size: 10px; color: var(--muted); white-space: nowrap; }
+  .ref-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; font-size: 17px; }
+  .ref-list span { display: block; color: var(--muted); font-size: 15px; }
+</style>

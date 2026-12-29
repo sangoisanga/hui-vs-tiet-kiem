@@ -1,0 +1,48 @@
+---
+---
+<section class="chart-card" aria-labelledby="bars-title">
+  <h2 id="bars-title">Lời của từng phương án</h2>
+  <p class="sub">Bấm vào một thanh để xem cách tính ở cuối trang.</p>
+  <div id="profit-bars" class="bars"></div>
+</section>
+
+<section class="chart-card" aria-labelledby="curve-title">
+  <h2 id="curve-title">Lời theo tháng hốt</h2>
+  <p id="curve-note" class="sub"></p>
+  <div id="profit-curve" class="chart-box"></div>
+</section>
+
+<style is:global>
+  .chart-box { min-width: 0; }
+  .chart-box svg { display: block; overflow: visible; }
+
+  .bars { display: flex; flex-direction: column; gap: 2px; }
+  .bar-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; margin: 0 0 6px; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+  .swatch { display: inline-block; width: 8px; height: 8px; border-radius: 2px; }
+  .swatch.seg-hui { background: var(--color-hui); }
+  .swatch.seg-interest { background: var(--color-saving); }
+  svg .seg-hui { fill: var(--color-hui); }
+  svg .seg-interest { fill: var(--color-saving); }
+  .barrow { display: grid; grid-template-columns: minmax(110px, 200px) minmax(0, 1fr) 84px; gap: 12px; align-items: center; min-height: 44px; padding: 2px 12px; border-radius: 6px; cursor: pointer; font-size: 17px; }
+  .barrow:hover { box-shadow: inset 0 -1px 0 var(--ink); }
+  .barrow[aria-pressed="true"] { background: var(--faint); }
+  .barlabel { line-height: 1.3; }
+  .bartrack { width: 100%; height: 28px; }
+  .barval { text-align: right; font-weight: 600; font-variant-numeric: lining-nums tabular-nums; }
+  @media (max-width: 520px) {
+    .barrow { grid-template-columns: minmax(0, 1fr) 76px; }
+    .bartrack { grid-column: 1 / -1; grid-row: 2; }
+  }
+
+  svg .zero-line { stroke: var(--ink); stroke-width: 1; }
+  svg .baseline-line { stroke: var(--color-saving); stroke-width: 1.5; stroke-dasharray: 5 4; }
+  svg .break-even { stroke: var(--green); stroke-width: 1.5; stroke-dasharray: 2 3; }
+  svg .curve-line { fill: none; stroke: var(--muted); stroke-width: 1.5; opacity: .6; }
+  svg .dot { fill: var(--color-hui); stroke: var(--paper); stroke-width: 2; }
+  svg .dot.low { fill: var(--paper); stroke: var(--color-hui); }
+  svg .dot.selected { stroke: var(--ink); }
+  svg text { font-family: var(--mono); font-size: 11px; fill: var(--muted); }
+  svg text.strong { fill: var(--green); font-weight: 700; }
+  svg text.sav { fill: var(--color-saving); font-weight: 700; }
+</style>

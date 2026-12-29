@@ -1,0 +1,85 @@
+---
+import { emphasizeFigures } from '../lib/number-view';
+
+const notes: [topic: string, text: string][] = [
+  ['Nguồn cách tính hụi', 'Nghị định 19/2019/NĐ-CP và Bản án 446/2024 TAND Tây Ninh. Tiền hốt trên trang khớp từng đồng với số tiền trong bản án.'],
+  ['Tiền thăm', 'trang dùng một mức thăm thường cho mọi kỳ. Thực tế, tiền thăm cao ở các kỳ đầu và giảm dần về cuối dây. Nghị định 19/2019 giới hạn lãi hụi ở 20%/năm.'],
+  ['Lãi ngân hàng', 'tính theo Thông tư 14/2017/TT-NHNN, năm 365 ngày, lãi đơn cho mỗi khoản gửi. Quyết định 2411/QĐ-NHNN giới hạn lãi kỳ hạn dưới 6 tháng ở mức 4,75%/năm. Trang giả định lãi suất hôm nay không đổi trong cả dây hụi. Khuyến mãi lãi suất thường chỉ kéo dài vài tuần.'],
+  ['Bảo hiểm tiền gửi', 'tiền gửi ngân hàng được bảo hiểm đến 350 triệu đồng mỗi người mỗi ngân hàng. Hụi không có bảo hiểm này.'],
+  ['Rủi ro bể hụi', 'hụi không có tài sản bảo đảm. Nếu chủ hụi không trả được tiền hoặc bỏ trốn, bạn có thể mất cả gốc đã đóng. Trang chưa tính rủi ro này.'],
+];
+---
+<section class="chart-card explain" aria-labelledby="explain-title">
+  <h2 id="explain-title">Cách tính</h2>
+  <div class="tabs" role="tablist" aria-label="Cách tính">
+    <button type="button" role="tab" id="tab-plain" aria-controls="panel-plain" aria-selected="true">Dễ hiểu</button>
+    <button type="button" role="tab" id="tab-detail" aria-controls="panel-detail" aria-selected="false" tabindex="-1">Chi tiết</button>
+  </div>
+  <div role="tabpanel" id="panel-plain" aria-labelledby="tab-plain" tabindex="0">
+    <ol id="plain-steps" class="steps"></ol>
+  </div>
+  <div role="tabpanel" id="panel-detail" aria-labelledby="tab-detail" tabindex="0" hidden>
+    <div id="formula-lines"></div>
+    <ul id="formula-notes" class="formula-notes"></ul>
+    <div id="ledger" class="ledger-wrap"></div>
+  </div>
+  <ul class="notes">
+    {notes.map(([topic, text]) => <li><b>{topic}:</b> <Fragment set:html={emphasizeFigures(text)} /></li>)}
+  </ul>
+  <p class="refs-link"><a href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/nguon/`}>Nguồn tham khảo: biểu lãi suất, văn bản pháp luật và bản án dùng trên trang</a></p>
+</section>
+
+<script>
+  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.explain [role="tab"]'));
+
+  function activate(tab: HTMLButtonElement): void {
+    for (const other of tabs) {
+      const isActive = other === tab;
+      other.setAttribute('aria-selected', String(isActive));
+      other.tabIndex = isActive ? 0 : -1;
+      document.getElementById(other.getAttribute('aria-controls')!)!.hidden = !isActive;
+    }
+    tab.focus();
+  }
+
+  const STEP_BY_KEY: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1 };
+
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => activate(tab));
+    tab.addEventListener('keydown', (event) => {
+      let next: number | null = null;
+      if (event.key in STEP_BY_KEY) next = (index + STEP_BY_KEY[event.key]! + tabs.length) % tabs.length;
+      if (event.key === 'Home') next = 0;
+      if (event.key === 'End') next = tabs.length - 1;
+      if (next === null) return;
+      event.preventDefault();
+      activate(tabs[next]!);
+    });
+  });
+</script>
+
+<style is:global>
+  .tabs { display: inline-flex; width: fit-content; border: 1px solid var(--ink); border-radius: 6px; overflow: hidden; }
+  .tabs [role="tab"] { min-height: var(--size-control); padding: 0 14px; border: 0; background: none; font-family: var(--mono); font-size: 12px; cursor: pointer; }
+  .tabs [role="tab"][aria-selected="true"] { background: var(--ink); color: var(--paper); }
+  .steps { margin: 4px 0 0; padding-left: 24px; display: flex; flex-direction: column; gap: 8px; max-width: 760px; }
+  .formula-list { margin: 8px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 0 48px; }
+  .formula { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 10px 0; border-bottom: 1px dotted var(--rule); }
+  .formula dd { margin: 0; }
+  .formula-result { grid-column: 2; grid-row: 1; font-weight: 600; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+  .formula-expr, .formula-numbers { grid-column: 1 / -1; font-family: var(--mono); font-size: 11px; overflow-wrap: anywhere; }
+  .formula-expr { color: var(--muted); }
+  .formula-notes { margin: 12px 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; color: var(--muted); font-size: 16px; max-width: 760px; }
+  .ledger-wrap { overflow-x: auto; }
+  @media (min-width: 960px) {
+    .ledger-wrap { overflow: visible; }
+  }
+  .ledger-wrap table { border-collapse: separate; border-spacing: 0; font-size: 16px; }
+  .ledger-wrap thead th { position: sticky; top: 0; z-index: 1; background: var(--paper); }
+  .ledger-wrap tfoot th, .ledger-wrap tfoot td { position: sticky; bottom: 0; background: var(--paper); font-weight: 600; border-top: 1px solid var(--ink); }
+  .ledger-wrap tr.hot > * { background: var(--color-hui-soft); font-weight: 600; }
+  .ledger-wrap .where { text-align: left; white-space: normal; min-width: 240px; }
+  .notes { margin: 8px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 16px; max-width: 760px; }
+  .notes b { font-weight: 600; }
+  .refs-link { margin: 4px 0 0; font-size: 17px; }
+</style>
