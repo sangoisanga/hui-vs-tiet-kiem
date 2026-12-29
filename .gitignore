@@ -4,3 +4,5 @@ dist/
 .wrangler/
 test-results/
 playwright-report/
+.pi/
+thoughts/
