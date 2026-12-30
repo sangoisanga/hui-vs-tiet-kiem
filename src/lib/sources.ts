@@ -31,7 +31,7 @@ export interface Reference {
 }
 
 export const LEGAL_REFERENCES: Reference[] = [
-  { title: 'Thông tư 14/2017/TT-NHNN', note: 'Phương pháp tính lãi: Σ(số dư × số ngày × lãi suất) / 365, năm 365 ngày.', url: 'https://caselaw.vn/van-ban-phap-luat/308528-thong-tu-14-2017-tt-nhnn-ve-quy-dinh-phuong-phap-tinh-lai-trong-hoat-dong-nhan-tien-gui-cap-tin-dung-giua-to-chuc-tin-dung-voi-khach-hang-do-ngan-hang-nha-nuoc-viet-nam-ban-hanh' },
+  { title: 'Thông tư 14/2017/TT-NHNN', note: 'Phương pháp tính lãi: $\\dfrac{\\sum (\\text{số dư} \\times \\text{số ngày} \\times \\text{lãi suất})}{365}$, năm 365 ngày.', url: 'https://caselaw.vn/van-ban-phap-luat/308528-thong-tu-14-2017-tt-nhnn-ve-quy-dinh-phuong-phap-tinh-lai-trong-hoat-dong-nhan-tien-gui-cap-tin-dung-giua-to-chuc-tin-dung-voi-khach-hang-do-ngan-hang-nha-nuoc-viet-nam-ban-hanh' },
   { title: 'Thông tư 48/2018/TT-NHNN', note: 'Tiền gửi tiết kiệm. Kỳ hạn và sản phẩm do từng ngân hàng quy định.', url: 'https://luatvietnam.vn/tai-chinh/thong-tu-48-2018-tt-nhnn-quy-dinh-ve-tien-gui-tiet-kiem-170166-d1.html' },
   { title: 'Thông tư 49/2018/TT-NHNN', note: 'Tiền gửi có kỳ hạn.', url: 'https://luatvietnam.vn/tai-chinh/thong-tu-49-2018-tt-nhnn-quy-dinh-ve-tien-gui-co-ky-han-170167-d1.html' },
   { title: 'Thông tư 04/2022/TT-NHNN', note: 'Rút trước hạn: lãi tối đa bằng lãi không kỳ hạn thấp nhất.', url: 'https://luatvietnam.vn/tai-chinh/thong-tu-04-2022-tt-nhnn-ngan-hang-nha-nuoc-viet-nam-222809-d1.html' },

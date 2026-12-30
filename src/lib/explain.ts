@@ -1,8 +1,9 @@
 import { maturityDay, ownBid, potReceived, simulateSavings, type LedgerRow, type Outcome, type Params } from './hui';
-import { HU_MUC_TIEU_AVERAGE_MONTHS, HU_MUC_TIEU_BANDS, huMucTieuRate, type DepositStep } from './rates';
+import { renderMathInText, toTexNumber } from './math';
+import { HU_MUC_TIEU_AVERAGE_MONTHS,HU_MUC_TIEU_BANDS, huMucTieuRate, type DepositStep } from './rates';
 import { diffShownProfits, formatGainOrLoss,formatMillions, formatMoney, formatSignedMillions } from './render';
 
-const m = (dong: number) => formatMillions(dong);
+const m = (dong: number) => toTexNumber(formatMillions(dong));
 
 export const formatRate = (ratePercent: number) => `${ratePercent.toLocaleString('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`;
 
@@ -33,7 +34,7 @@ function savingsSteps(params: Params, savings: Outcome): string[] {
   return [
     `Trong ${params.members - 1} tháng, mỗi tháng bạn gửi ${formatMoney(params.contribution)}. Tổng tiền gửi là ${formatMoney(savings.out)}.`,
     savingsRuleSentence(params, savings),
-    'Lãi tính theo số ngày thực gửi: Σ(số tiền × lãi suất × số ngày) / 365. Khoản gửi sớm được tính lãi nhiều ngày hơn.',
+    'Lãi tính theo số ngày thực gửi: $\\dfrac{\\sum (\\text{số tiền} \\times \\text{lãi suất} \\times \\text{số ngày})}{365}$. Khoản gửi sớm được tính lãi nhiều ngày hơn.',
     `Tổng lãi là ${formatMoney(savings.interest)}, dùng làm mốc để so với hụi.`,
   ];
 }
@@ -69,17 +70,22 @@ export function plainSteps(params: Params, outcome: Outcome): string[] {
 export function interestNotes(params: Params): string[] {
   const n = params.members;
   const end = maturityDay(n);
-  const base = `Lãi một khoản gửi = số tiền × lãi suất × số ngày / 365 (Thông tư 14/2017/TT-NHNN). Ngày đáo hạn = ${n} × 365 / 12 = ${end}. Ngày gửi tháng t = (t − 1) × 365 / 12.`;
+  const maturitySign = Number.isInteger((n * 365) / 12) ? '=' : '\\approx';
+  const base = [
+    '$\\text{Lãi một khoản gửi} = \\dfrac{\\text{số tiền} \\times \\text{lãi suất} \\times \\text{số ngày}}{365}$ (Thông tư 14/2017/TT-NHNN).',
+    `$\\text{Ngày đáo hạn} = \\dfrac{${n} \\times 365}{12} ${maturitySign} ${end}$.`,
+    '$\\text{Ngày gửi tháng } t = \\dfrac{(t - 1) \\times 365}{12}$.',
+  ];
   const rule = params.interestRule;
   switch (rule.kind) {
     case 'flat':
-      return [base, `Lãi suất ${formatRate(rule.ratePercent)} cho mọi khoản.`];
+      return [...base, `Lãi suất ${formatRate(rule.ratePercent)} cho mọi khoản.`];
     case 'huMucTieu': {
       const bands = HU_MUC_TIEU_BANDS.map((band) => `${band.minDays}–${band.maxDays} ngày ${formatRate(band.ratePercent)}`).join(', ');
-      return [base, `Lãi hũ mục tiêu là bình quân theo ngày của các biểu lãi trong ${HU_MUC_TIEU_AVERAGE_MONTHS} tháng gần nhất: ${bands}.`, `Mỗi khoản gửi chọn chuỗi kỳ hạn hũ mục tiêu cho số tiền lớn nhất vào ngày ${end}. Đến hạn, cả gốc và lãi được gửi tiếp.`];
+      return [...base, `Lãi hũ mục tiêu là bình quân theo ngày của các biểu lãi trong ${HU_MUC_TIEU_AVERAGE_MONTHS} tháng gần nhất: ${bands}.`, `Mỗi khoản gửi chọn chuỗi kỳ hạn hũ mục tiêu cho số tiền lớn nhất vào ngày ${end}. Đến hạn, cả gốc và lãi được gửi tiếp.`];
     }
     case 'bestOffer':
-      return [base, `Mỗi khoản gửi chọn chuỗi kỳ hạn cho số tiền lớn nhất vào ngày ${end}. Đến hạn, cả gốc và lãi được gửi tiếp.`];
+      return [...base, `Mỗi khoản gửi chọn chuỗi kỳ hạn cho số tiền lớn nhất vào ngày ${end}. Đến hạn, cả gốc và lãi được gửi tiếp.`];
   }
 }
 
@@ -100,25 +106,25 @@ export function formulas(params: Params, outcome: Outcome): Formula[] {
   const { scenario } = outcome;
   if (scenario.month === 0) {
     return [
-      { label: 'Tiền gửi', expression: '(N − 1) × M', numbers: `(${n} − 1) × ${m(contribution)}`, result: formatMillions(outcome.out) },
+      { label: 'Tiền gửi', expression: '$(N - 1) \\times M$', numbers: `$(${n} - 1) \\times ${m(contribution)}$`, result: formatMillions(outcome.out) },
       bankInterestFormula(outcome),
-      { label: 'Lời', expression: 'lãi ngân hàng', numbers: m(outcome.interest), result: formatSignedMillions(outcome.profit) },
+      { label: 'Lời', expression: 'lãi ngân hàng', numbers: `$${m(outcome.interest)}$`, result: formatSignedMillions(outcome.profit) },
     ];
   }
   const k = scenario.month;
   const bid = ownBid(params, scenario.bid);
   return [
-    { label: 'Tiền hốt', expression: '(k − 1) × M + (N − k) × (M − thăm) − tiền cò', numbers: `(${k} − 1) × ${m(contribution)} + (${n} − ${k}) × (${m(contribution)} − ${m(bid)}) − ${m(fee)}`, result: formatMillions(potReceived(params, scenario)) },
-    { label: 'Thăm giữ lại', expression: '(k − 1) × thăm thường', numbers: `(${k} − 1) × ${m(params.normalBid)}`, result: formatMillions(outcome.kept) },
-    { label: 'Thăm trả', expression: '(N − k) × thăm của bạn', numbers: `(${n} − ${k}) × ${m(bid)}`, result: formatMillions(outcome.bidPaid) },
-    { label: 'Lời từ hụi', expression: 'thăm giữ lại − thăm trả − tiền cò', numbers: `${m(outcome.kept)} − ${m(outcome.bidPaid)} − ${m(fee)}`, result: formatSignedMillions(outcome.huiGain) },
+    { label: 'Tiền hốt', expression: '$(k - 1) \\times M + (N - k) \\times (M - \\text{thăm}) - \\text{tiền cò}$', numbers: `$(${k} - 1) \\times ${m(contribution)} + (${n} - ${k}) \\times (${m(contribution)} - ${m(bid)}) - ${m(fee)}$`, result: formatMillions(potReceived(params, scenario)) },
+    { label: 'Thăm giữ lại', expression: '$(k - 1) \\times \\text{thăm thường}$', numbers: `$(${k} - 1) \\times ${m(params.normalBid)}$`, result: formatMillions(outcome.kept) },
+    { label: 'Thăm trả', expression: '$(N - k) \\times \\text{thăm của bạn}$', numbers: `$(${n} - ${k}) \\times ${m(bid)}$`, result: formatMillions(outcome.bidPaid) },
+    { label: 'Lời từ hụi', expression: '$\\text{thăm giữ lại} - \\text{thăm trả} - \\text{tiền cò}$', numbers: `$${m(outcome.kept)} - ${m(outcome.bidPaid)} - ${m(fee)}$`, result: formatSignedMillions(outcome.huiGain) },
     bankInterestFormula(outcome),
-    { label: 'Lời', expression: 'lời từ hụi + lãi ngân hàng', numbers: `${m(outcome.huiGain)} + ${m(outcome.interest)}`, result: formatSignedMillions(outcome.profit) },
+    { label: 'Lời', expression: '$\\text{lời từ hụi} + \\text{lãi ngân hàng}$', numbers: `$${m(outcome.huiGain)} + ${m(outcome.interest)}$`, result: formatSignedMillions(outcome.profit) },
   ];
 }
 
 export function renderFormulas(list: Formula[]): string {
-  const rows = list.map((formula) => `<div class="formula"><dt>${formula.label}</dt><dd class="formula-result">${formula.result}</dd><dd class="formula-expr">${formula.expression}</dd><dd class="formula-numbers">${formula.numbers}</dd></div>`);
+  const rows = list.map((formula) => `<div class="formula"><dt>${formula.label}</dt><dd class="formula-result">${formula.result}</dd><dd class="formula-expr">${renderMathInText(formula.expression)}</dd><dd class="formula-numbers">${renderMathInText(formula.numbers)}</dd></div>`);
   return `<dl class="formula-list">${rows.join('')}</dl>`;
 }
 

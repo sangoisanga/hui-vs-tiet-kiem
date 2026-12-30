@@ -51,10 +51,10 @@ describe('formulas', () => {
   const byLabel = (label: string) => formulas(params, month13).find((formula) => formula.label === label)!;
 
   it.each([
-    { label: 'Tiền hốt', numbers: '(13 − 1) × 5,0 + (25 − 13) × (5,0 − 1,0) − 0,0', result: '108,0' },
-    { label: 'Thăm giữ lại', numbers: '(13 − 1) × 1,0', result: '12,0' },
-    { label: 'Thăm trả', numbers: '(25 − 13) × 1,0', result: '12,0' },
-    { label: 'Lời từ hụi', numbers: '12,0 − 12,0 − 0,0', result: '0,0' },
+    { label: 'Tiền hốt', numbers: '$(13 - 1) \\times 5{,}0 + (25 - 13) \\times (5{,}0 - 1{,}0) - 0{,}0$', result: '108,0' },
+    { label: 'Thăm giữ lại', numbers: '$(13 - 1) \\times 1{,}0$', result: '12,0' },
+    { label: 'Thăm trả', numbers: '$(25 - 13) \\times 1{,}0$', result: '12,0' },
+    { label: 'Lời từ hụi', numbers: '$12{,}0 - 12{,}0 - 0{,}0$', result: '0,0' },
   ])('fills $label for month 13', ({ label, numbers, result }) => {
     expect(byLabel(label)).toMatchObject({ numbers, result });
   });
@@ -78,8 +78,15 @@ describe('formulas', () => {
 });
 
 describe('interestNotes', () => {
-  it('shows the maturity day', () => {
-    expect(interestNotes(params).join(' ')).toContain('760');
+  it.each([
+    { members: 25, expected: '\\approx 760$' },
+    { members: 24, expected: '= 730$' },
+  ])('shows the maturity day of $members months with the right sign', ({ members, expected }) => {
+    expect(interestNotes({ ...params, members }).join(' ')).toContain(expected);
+  });
+
+  it('gives each formula its own note', () => {
+    for (const note of interestNotes(params)) expect(note.match(/\$[^$]+\$/g)?.length ?? 0).toBeLessThanOrEqual(1);
   });
 });
 

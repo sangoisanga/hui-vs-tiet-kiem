@@ -42,6 +42,8 @@ summary { cursor: pointer; }
 .change.bad { color: var(--red); }
 .change .arrow { font-size: 0.65em; margin-right: 0.3em; }
 .figure { font-weight: 600; }
+.katex { font-size: 1em; }
+.katex .text { font-family: var(--serif); }
 .badge { font-family: var(--mono); font-size: var(--text-xs); letter-spacing: 0.06em; text-transform: uppercase; color: var(--green); margin-left: 6px; vertical-align: 2px; white-space: nowrap; }
 .sub { margin: 0; color: var(--muted); font-size: var(--text-md); max-width: 760px; }
 .risk { margin: 0; max-width: 960px; }

@@ -1,6 +1,7 @@
 import { formulas, interestNotes, plainSteps, renderFormulas, renderLedger } from '../lib/explain';
 import { describeFieldError, type FieldLimits } from '../lib/field-limits';
 import { simulate, simulateSavings, type BidKind, type InterestRule, type Outcome, type Params } from '../lib/hui';
+import { renderMathInText } from '../lib/math';
 import { emphasizeFigures } from '../lib/number-view';
 import { DEFAULT_OFFERS } from '../lib/rates';
 import { describeAssumptions, outcomeLabel, renderBars, renderChips, renderCurve, renderResults, toDong } from '../lib/render';
@@ -100,9 +101,9 @@ function render(): void {
   const selectedLabel = outcomeLabel(selected, params);
   byId('explain-link').textContent = `Xem cách tính: ${selectedLabel}`;
   byId('explain-title').textContent = `Cách tính: ${selectedLabel}`;
-  byId('plain-steps').innerHTML = plainSteps(params, selected).map((step) => `<li>${emphasizeFigures(step)}</li>`).join('');
+  byId('plain-steps').innerHTML = plainSteps(params, selected).map((step) => `<li>${renderMathInText(emphasizeFigures(step))}</li>`).join('');
   byId('formula-lines').innerHTML = renderFormulas(formulas(params, selected));
-  byId('formula-notes').innerHTML = interestNotes(params).map((note) => `<li>${emphasizeFigures(note)}</li>`).join('');
+  byId('formula-notes').innerHTML = interestNotes(params).map((note) => `<li>${renderMathInText(emphasizeFigures(note))}</li>`).join('');
   byId('ledger').innerHTML = renderLedger(selected);
 }
 

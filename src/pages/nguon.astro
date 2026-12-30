@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import { formatRate } from '../lib/explain';
 import { COURT_CASES } from '../lib/fixtures/court-cases';
 import { DEFAULT_OFFERS, HU_MUC_TIEU_AVERAGE_END, HU_MUC_TIEU_AVERAGE_MONTHS, HU_MUC_TIEU_BANDS, HU_MUC_TIEU_BANK, HU_MUC_TIEU_LABEL, HU_MUC_TIEU_SHEETS, PROMO_OFFERS, formatMonths, type Offer } from '../lib/rates';
+import { renderMathInText } from '../lib/math';
 import { buildNumberHtml } from '../lib/number-view';
 import { LEGAL_REFERENCES, SOURCES } from '../lib/sources';
 
@@ -87,14 +88,14 @@ const averageEnd = new Date(HU_MUC_TIEU_AVERAGE_END).toLocaleDateString('vi-VN',
     <h2 id="legal-title">Văn bản pháp luật</h2>
     <ul class="ref-list">
       {LEGAL_REFERENCES.map((reference) => (
-        <li><a href={reference.url} target="_blank" rel="noopener">{reference.title}</a><span>{reference.note}</span></li>
+        <li><a href={reference.url} target="_blank" rel="noopener">{reference.title}</a><span set:html={renderMathInText(reference.note)} /></li>
       ))}
     </ul>
   </section>
 
   <section class="ref-card" aria-labelledby="court-title">
     <h2 id="court-title">Bản án dùng để kiểm tra cách tính hụi</h2>
-    <p class="sub">Trang tính tiền hốt bằng (k − 1) × mức hụi + (số phần − k) × (mức hụi − thăm) − tiền cò, với k là tháng hốt. Kết quả khớp từng đồng với trích dẫn dưới đây.</p>
+    <p class="sub" set:html={renderMathInText('Trang tính $\\text{tiền hốt} = (k - 1) \\times \\text{mức hụi} + (\\text{số phần} - k) \\times (\\text{mức hụi} - \\text{thăm}) - \\text{tiền cò}$, với $k$ là tháng hốt. Kết quả khớp từng đồng với trích dẫn dưới đây.')} />
     <ul class="ref-list">
       {COURT_CASES.map((courtCase) => (
         <li><a href={courtCase.source} target="_blank" rel="noopener">{courtCase.name}</a><span>"{courtCase.quote}" = <b class="figure">{amount(courtCase.expectedPot)} đồng</b></span></li>
@@ -117,5 +118,5 @@ const averageEnd = new Date(HU_MUC_TIEU_AVERAGE_END).toLocaleDateString('vi-VN',
   .ref-table td.na { background: repeating-linear-gradient(135deg, transparent 0 5px, color-mix(in srgb, var(--muted) 22%, transparent) 5px 6px); }
   .flag { margin-left: 6px; padding: 1px 4px; border: 1px solid var(--rule); border-radius: 3px; font-family: var(--mono); font-size: var(--text-xs); color: var(--muted); white-space: nowrap; }
   .ref-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; font-size: var(--text-md); }
-  .ref-list span { display: block; color: var(--muted); font-size: var(--text-sm); }
+  .ref-list > li > span { display: block; color: var(--muted); font-size: var(--text-sm); }
 </style>
