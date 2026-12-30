@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { simulate, simulateSavings, type Params, type Scenario } from './hui';
-import { formatMillions, formatSignedMillions, renderResults, scenarioLabel, toneClass } from './render';
+import { formatMillions, formatSignedMillions, renderResults, savingsLabel, scenarioLabel, toneClass } from './render';
 
 const params: Params = { members: 25, contribution: 5_000_000, normalBid: 1_000_000, lowBid: 100_000, fee: 0, interestRule: { kind: 'flat', ratePercent: 6 } };
 const scenarios: Scenario[] = [
@@ -43,11 +43,26 @@ describe('scenarioLabel', () => {
   });
 });
 
+describe('savingsLabel', () => {
+  it.each([
+    { rule: { kind: 'flat', ratePercent: 6 }, expected: 'Lãi cố định' },
+    { rule: { kind: 'huMucTieu' }, expected: 'Hũ mục tiêu' },
+    { rule: { kind: 'bestOffer', offers: [] }, expected: 'Săn lãi cao nhất' },
+  ] as const)('names the $rule.kind rule $expected', ({ rule, expected }) => {
+    expect(savingsLabel({ ...params, interestRule: rule as Params['interestRule'] })).toBe(expected);
+  });
+});
+
 describe('renderResults', () => {
   const html = renderResults(view);
 
   it('pins the savings row first', () => {
-    expect(rows(html.table)[0]).toContain('Hũ tiết kiệm');
+    expect(rows(html.table)[0]).toContain('Lãi cố định');
+  });
+
+  it('compares with savings in words that fit every deposit mode', () => {
+    expect(html.table).toContain('So với tiết kiệm');
+    expect(html.table).not.toContain('hũ');
   });
 
   it('shows one row per scenario after the savings row', () => {
@@ -58,11 +73,10 @@ describe('renderResults', () => {
     const all = [view.savings, ...view.outcomes];
     const best = all.reduce((top, outcome, index) => (outcome.profit > all[top]!.profit ? index : top), 0);
     rows(html.table).forEach((row, index) => expect(row.includes('Lời nhất')).toBe(index === best));
-    expect(html.cards.split('Lời nhất')).toHaveLength(2);
   });
 
-  it('marks the hụi cells of the savings row as n/a, never as a dash', () => {
-    expect(rows(html.table)[0]!.match(/class="na">n\/a</g)).toHaveLength(5);
+  it('marks the hụi cells of the savings row as "không có", never as a dash', () => {
+    expect(rows(html.table)[0]!.match(/class="na">không có</g)).toHaveLength(5);
     expect(rows(html.table)[0]).not.toContain('—');
   });
 
@@ -84,14 +98,24 @@ describe('renderResults', () => {
     expect(html.verdict).not.toContain('+');
   });
 
+  it('explains why both ways pay for one month less than the group size', () => {
+    expect(html.verdict).toContain('trong 24 tháng. Dây hụi có 25 kỳ');
+  });
+
   it('names the best scenario in the verdict', () => {
     expect(html.verdict).toContain('Hốt chót');
+  });
+
+  it('asks for a month instead of naming a winner when no month is chosen', () => {
+    const result = renderResults({ ...view, outcomes: [] });
+    expect(result.verdict).toContain('Bạn chưa chọn tháng hốt nào');
+    expect(result.verdict).not.toContain('Không phương án hụi nào');
   });
 
   it('says savings win and badges only the savings row when no hụi scenario beats it', () => {
     const losing: Params = { ...params, normalBid: 0, fee: 10_000_000 };
     const result = renderResults({ params: losing, savings: simulateSavings(losing), outcomes: scenarios.map((s) => simulate(losing, s, false)) });
-    expect(result.verdict).toContain('Không phương án hụi nào lời hơn hũ');
+    expect(result.verdict).toContain('Không phương án hụi nào lời hơn gửi tiết kiệm');
     rows(result.table).forEach((row, index) => expect(row.includes('Lời nhất')).toBe(index === 0));
   });
 });

@@ -11,11 +11,11 @@ const savingsProfit = (page: import('@playwright/test').Page) => profitOf(page, 
 
 test('switching to "Săn lãi cao nhất" raises the savings profit and shows a bank chain in the ledger', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('#profit-bars .barrow[data-month="0"] .barlabel')).toHaveText('Hũ tiết kiệm');
+  await expect(page.locator('#profit-bars .barrow[data-month="0"] .barlabel')).toHaveText('Hũ mục tiêu');
   const huMucTieu = await savingsProfit(page);
 
   await page.getByText('Săn lãi cao nhất', { exact: true }).click();
-  await expect(page.locator('#profit-bars .barrow[data-month="0"] .barlabel')).toHaveText('Gửi lãi cao nhất');
+  await expect(page.locator('#profit-bars .barrow[data-month="0"] .barlabel')).toHaveText('Săn lãi cao nhất');
   expect(await savingsProfit(page)).toBeGreaterThan(huMucTieu);
 
   await page.locator('#profit-bars .barrow[data-month="0"]').click();
@@ -24,12 +24,12 @@ test('switching to "Săn lãi cao nhất" raises the savings profit and shows a 
   await expect(page.locator('#ledger td.where').first()).not.toContainText('Hũ mục tiêu');
 });
 
-test('"Gửi tiền thăm giữ lại vào hũ" raises the profit of a late pot and leaves the savings row alone', async ({ page }) => {
+test('"Gửi tiền thăm giữ lại vào tiết kiệm" raises the profit of a late pot and leaves the savings row alone', async ({ page }) => {
   await page.goto('/');
   const potBefore = await profitOf(page, 13);
   const savingsBefore = await savingsProfit(page);
 
-  await page.getByLabel('Gửi tiền thăm giữ lại vào hũ').check();
+  await page.getByLabel('Gửi tiền thăm giữ lại vào tiết kiệm').check();
   await expect.poll(() => profitOf(page, 13)).toBeGreaterThan(potBefore);
   expect(await savingsProfit(page)).toBe(savingsBefore);
 });

@@ -1,6 +1,6 @@
 import { maturityDay, ownBid, potReceived, simulateSavings, type LedgerRow, type Outcome, type Params } from './hui';
 import { HU_MUC_TIEU_AVERAGE_MONTHS, HU_MUC_TIEU_BANDS, huMucTieuRate, type DepositStep } from './rates';
-import { formatGainOrLoss, formatMillions, formatMoney, formatSignedMillions, savingsLabel } from './render';
+import { formatGainOrLoss, formatMillions, formatMoney, formatSignedMillions } from './render';
 
 const m = (dong: number) => formatMillions(dong);
 
@@ -10,11 +10,10 @@ export const describeSteps = (steps: DepositStep[], separator = ' → ') => (ste
 
 const describeStepsInSentence = (steps: DepositStep[]) => describeSteps(steps, ', rồi ');
 
-function compareSentence(outcome: Outcome, savings: Outcome, params: Params): string {
+function compareSentence(outcome: Outcome, savings: Outcome): string {
   const delta = outcome.profit - savings.profit;
-  const label = savingsLabel(params).toLowerCase();
-  if (Math.round(delta / 100_000) === 0) return `bằng ${label}`;
-  return `${delta > 0 ? 'hơn' : 'kém'} ${label} ${formatMoney(Math.abs(delta))}`;
+  if (Math.round(delta / 100_000) === 0) return 'bằng gửi tiết kiệm';
+  return `${delta > 0 ? 'hơn' : 'kém'} gửi tiết kiệm ${formatMoney(Math.abs(delta))}`;
 }
 
 function savingsRuleSentence(params: Params, savings: Outcome): string {
@@ -39,24 +38,26 @@ function savingsSteps(params: Params, savings: Outcome): string[] {
   ];
 }
 
+const describeMonthRange = (from: number, to: number) => (from === to ? `Tháng ${from}` : `Từ tháng ${from} đến tháng ${to}`);
+
 function huiSteps(params: Params, outcome: Outcome, savings: Outcome): string[] {
   const { month } = outcome.scenario;
   const bid = ownBid(params, outcome.scenario.bid);
-  const live = `Từ tháng 1 đến tháng ${month - 1}, bạn là hụi sống (chưa hốt). Mỗi tháng, bạn đóng ${formatMoney(params.contribution - params.normalBid)} và giữ lại ${formatMoney(params.normalBid)} tiền thăm, tổng cộng giữ lại ${formatMoney(outcome.kept)}.`;
+  const live = `${describeMonthRange(1, month - 1)}, bạn là hụi sống (chưa hốt). Mỗi tháng, bạn đóng ${formatMoney(params.contribution - params.normalBid)} và giữ lại ${formatMoney(params.normalBid)} tiền thăm, tổng cộng giữ lại ${formatMoney(outcome.kept)}.`;
   const feeText = params.fee > 0 ? `, trừ tiền cò ${formatMoney(params.fee)}` : '';
   const payers = [
     month > 1 ? `${month - 1} người đã hốt đóng đủ ${formatMoney(params.contribution)}` : '',
     month < params.members ? `${params.members - month} người chưa hốt đóng ${formatMoney(params.contribution - bid)}` : '',
   ].filter(Boolean);
   const hot = `Tháng ${month}, bạn bỏ thăm ${formatMoney(bid)} và hốt. ${payers.join(', ')}${feeText}. Bạn nhận ${formatMoney(outcome.received)}.`;
-  const dead = `Từ tháng ${month + 1} đến tháng ${params.members}, bạn là hụi chết (đã hốt) và mỗi tháng đóng đủ ${formatMoney(params.contribution)}.`;
+  const dead = `${describeMonthRange(month + 1, params.members)}, bạn là hụi chết (đã hốt) và mỗi tháng đóng đủ ${formatMoney(params.contribution)}.`;
   const potSteps = outcome.ledger.find((row) => row.month === month)?.steps ?? [];
   return [
     month === 1 ? 'Bạn hốt ngay tháng 1, nên không có tháng nào đóng hụi sống.' : live,
     hot,
     month === params.members ? 'Bạn hốt kỳ cuối, nên không phải đóng hụi chết.' : dead,
     `Tiền thăm giữ lại ${formatMoney(outcome.kept)} trừ thăm trả ${formatMoney(outcome.bidPaid)}${feeText}, nên phần hụi ${formatGainOrLoss(outcome.huiGain)}.`,
-    `Cách gửi tiền hốt: ${describeStepsInSentence(potSteps)}. Tổng lãi ngân hàng là ${formatMoney(outcome.interest)}. Tổng cộng bạn ${formatGainOrLoss(outcome.profit)}, ${compareSentence(outcome, savings, params)}.`,
+    `Cách gửi tiền hốt: ${describeStepsInSentence(potSteps)}. Tổng lãi ngân hàng là ${formatMoney(outcome.interest)}. Tổng cộng bạn ${formatGainOrLoss(outcome.profit)}, ${compareSentence(outcome, savings)}.`,
   ];
 }
 

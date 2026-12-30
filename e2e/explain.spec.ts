@@ -47,6 +47,6 @@ test('the explanation follows the selected scenario', async ({ page }) => {
   await expect(page.locator('#plain-steps')).toContainText('Bạn nhận 108,0 triệu');
 
   await page.locator('#profit-bars .barrow[data-month="0"]').click();
-  await expect(page.locator('#explain-title')).toHaveText('Cách tính: Hũ tiết kiệm');
+  await expect(page.locator('#explain-title')).toHaveText('Cách tính: Hũ mục tiêu');
   await expect(page.locator('#plain-steps')).toContainText('mốc để so với hụi');
 });

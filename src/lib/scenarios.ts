@@ -15,14 +15,6 @@ export interface ScenarioState {
   error: string | null;
 }
 
-export const DEFAULT_SCENARIOS: Scenario[] = [
-  { month: 1, bid: 'normal' },
-  { month: 1, bid: 'low' },
-  { month: 13, bid: 'normal' },
-  { month: 13, bid: 'low' },
-  { month: 25, bid: 'normal' },
-];
-
 const BID_ORDER: Record<BidKind, number> = { normal: 0, low: 1 };
 
 export const compareScenarios = (a: Scenario, b: Scenario) => a.month - b.month || BID_ORDER[a.bid] - BID_ORDER[b.bid];
@@ -35,9 +27,8 @@ const has = (scenarios: Scenario[], month: number, bid: BidKind) => scenarios.so
 
 const duplicateError = (month: number) => `Đã có tháng ${month}`;
 
-function add(state: ScenarioState, requested: number): ScenarioState {
-  if (!Number.isFinite(requested)) return { ...state, error: `Nhập tháng từ 1 đến ${state.members}` };
-  const month = Math.min(state.members, Math.max(1, Math.round(requested)));
+function add(state: ScenarioState, month: number): ScenarioState {
+  if (!Number.isInteger(month) || month < 1 || month > state.members) return { ...state, error: `Nhập tháng từ 1 đến ${state.members}` };
   const isLastMonth = month === state.members;
   let bid: BidKind | null = null;
   if (!has(state.scenarios, month, 'normal')) bid = 'normal';
@@ -61,6 +52,17 @@ function setMembers(state: ScenarioState, members: number): ScenarioState {
 }
 
 const presetMonth = (members: number, position: PresetPosition) => ({ start: 1, middle: Math.ceil(members / 2), end: members })[position];
+
+export function buildDefaultScenarios(members: number): Scenario[] {
+  const middle = presetMonth(members, 'middle');
+  return [
+    { month: 1, bid: 'normal' },
+    { month: 1, bid: 'low' },
+    { month: middle, bid: 'normal' },
+    { month: middle, bid: 'low' },
+    { month: members, bid: 'normal' },
+  ];
+}
 
 export function scenarioReducer(state: ScenarioState, action: ScenarioAction): ScenarioState {
   switch (action.type) {

@@ -40,6 +40,7 @@ test.describe('report look on a touch screen', () => {
 
   test('uses 44 px touch targets', async ({ page }) => {
     await page.goto('/');
+    await page.getByRole('button', { name: 'Đổi giả định và tháng hốt' }).tap();
     const box = await page.getByRole('button', { name: 'Thêm' }).boundingBox();
     expect(box!.height).toBeGreaterThanOrEqual(44);
   });

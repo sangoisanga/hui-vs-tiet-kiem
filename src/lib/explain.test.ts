@@ -17,7 +17,7 @@ describe('plainSteps', () => {
     const text = plainSteps(params, simulate(params, { month, bid: 'normal' }, false)).join(' ');
     expect(text).not.toContain('0 người');
     for (const [, from, to] of text.matchAll(/[Tt]ừ tháng (\d+) đến tháng (\d+)/g)) {
-      expect(Number(from)).toBeLessThanOrEqual(Number(to));
+      expect(Number(from)).toBeLessThan(Number(to));
     }
   });
 

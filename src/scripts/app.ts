@@ -1,9 +1,10 @@
 import { formulas, interestNotes, plainSteps, renderFormulas, renderLedger } from '../lib/explain';
+import { describeFieldError, type FieldLimits } from '../lib/field-limits';
 import { simulate, simulateSavings, type BidKind, type InterestRule, type Outcome, type Params } from '../lib/hui';
 import { emphasizeFigures } from '../lib/number-view';
 import { DEFAULT_OFFERS } from '../lib/rates';
-import { outcomeLabel, renderBars, renderChips, renderCurve, renderResults, toDong } from '../lib/render';
-import { DEFAULT_SCENARIOS, scenarioKey, scenarioReducer, type PresetPosition, type ScenarioAction, type ScenarioState } from '../lib/scenarios';
+import { describeAssumptions, outcomeLabel, renderBars, renderChips, renderCurve, renderResults, toDong } from '../lib/render';
+import { buildDefaultScenarios, scenarioKey, scenarioReducer, type PresetPosition, type ScenarioAction, type ScenarioState } from '../lib/scenarios';
 
 const NUMBER_FIELDS = ['members', 'contribution', 'normalBid', 'lowBid', 'fee'] as const;
 const offerInputs = Array.from(document.querySelectorAll<HTMLInputElement>('.offer-rate'));
@@ -17,14 +18,26 @@ const monthInput = numberInput('month-input');
 const monthError = byId<HTMLParagraphElement>('month-error');
 const keptToSavingsInput = numberInput('keptToSavings');
 
+const profitBars = byId('profit-bars');
 const curveBox = byId('profit-curve');
 
-let scenarioState: ScenarioState = { members: 25, scenarios: DEFAULT_SCENARIOS, error: null };
-let selectedKey: string | null = null;
+const numberInputs = [...NUMBER_FIELDS.map(numberInput), ...offerInputs];
+const lastValidValues = new Map<HTMLInputElement, number>();
+
+const readLimits = (input: HTMLInputElement): FieldLimits => ({ min: Number(input.min), max: input.max === '' ? undefined : Number(input.max), isWholeNumber: input.step === '1' });
 
 function readInput(input: HTMLInputElement): number {
-  const value = Number.parseFloat(input.value);
-  return Number.isFinite(value) && value >= 0 ? value : Number(input.dataset.default);
+  const limits = readLimits(input);
+  if (describeFieldError(input.value, limits) === null) lastValidValues.set(input, Number.parseFloat(input.value));
+  return Math.min(limits.max ?? Infinity, lastValidValues.get(input) ?? Number(input.dataset.default));
+}
+
+function showFieldErrors(inputs: HTMLInputElement[]): void {
+  inputs.forEach((input) => {
+    const error = describeFieldError(input.value, readLimits(input));
+    input.setAttribute('aria-invalid', String(error !== null));
+    byId(`${input.id}-error`).textContent = error === null ? '' : `${error}. Kết quả đang dùng ${readInput(input).toLocaleString('vi-VN')}.`;
+  });
 }
 
 const readNumber = (id: string) => readInput(numberInput(id));
@@ -36,17 +49,26 @@ function readInterestRule(): InterestRule {
 }
 
 function readParams(): Params {
-  const members = Math.min(60, Math.max(3, Math.round(readNumber('members'))));
-  const contribution = toDong(readNumber('contribution'));
+  const contribution = readNumber('contribution');
+  numberInput('normalBid').max = String(contribution);
+  numberInput('lowBid').max = String(contribution);
   return {
-    members,
-    contribution,
-    normalBid: Math.min(contribution, toDong(readNumber('normalBid'))),
-    lowBid: Math.min(contribution, toDong(readNumber('lowBid'))),
+    members: readNumber('members'),
+    contribution: toDong(contribution),
+    normalBid: toDong(readNumber('normalBid')),
+    lowBid: toDong(readNumber('lowBid')),
     fee: toDong(readNumber('fee')),
     interestRule: readInterestRule(),
   };
 }
+
+function buildDefaultScenarioState(): ScenarioState {
+  const { members } = readParams();
+  return { members, scenarios: buildDefaultScenarios(members), error: null };
+}
+
+let scenarioState = buildDefaultScenarioState();
+let selectedKey: string | null = null;
 
 function render(): void {
   const params = readParams();
@@ -64,14 +86,16 @@ function render(): void {
   const html = renderResults(view);
   byId('verdict').innerHTML = html.verdict;
   byId('results-table').innerHTML = html.table;
-  byId('results-cards').innerHTML = html.cards;
-  byId('profit-bars').innerHTML = renderBars(view);
+  profitBars.innerHTML = renderBars(view);
+  byId('assumptions').textContent = describeAssumptions(params);
 
   const curve = renderCurve(view, keptToSavings, curveBox.clientWidth, 240);
   curveBox.innerHTML = curve.svg;
   byId('curve-note').textContent = curve.note;
 
-  byId('explain-title').textContent = `Cách tính: ${outcomeLabel(selected, params)}`;
+  const selectedLabel = outcomeLabel(selected, params);
+  byId('explain-link').textContent = `Xem cách tính: ${selectedLabel}`;
+  byId('explain-title').textContent = `Cách tính: ${selectedLabel}`;
   byId('plain-steps').innerHTML = plainSteps(params, selected).map((step) => `<li>${emphasizeFigures(step)}</li>`).join('');
   byId('formula-lines').innerHTML = renderFormulas(formulas(params, selected));
   byId('formula-notes').innerHTML = interestNotes(params).map((note) => `<li>${emphasizeFigures(note)}</li>`).join('');
@@ -85,26 +109,18 @@ function selectedOutcome(savings: Outcome, outcomes: Outcome[]): Outcome {
   return outcomes.reduce((best, outcome) => (outcome.profit > best.profit ? outcome : best), outcomes[0] ?? savings);
 }
 
-function selectFrom(target: EventTarget | null): void {
-  const element = (target as HTMLElement | null)?.closest<HTMLElement>('.barrow, #results-table tbody tr, #results-cards .card');
-  if (!element) return;
-  selectedKey = `${element.dataset.month}-${element.dataset.bid}`;
+profitBars.addEventListener('click', (event) => {
+  const bar = (event.target as HTMLElement).closest<HTMLButtonElement>('.barrow');
+  if (!bar) return;
+  selectedKey = `${bar.dataset.month}-${bar.dataset.bid}`;
   render();
-}
+  profitBars.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus();
+});
 
-const selectionAreas = ['profit-bars', 'results-table', 'results-cards'].map((id) => byId(id));
-selectionAreas.forEach((area) => {
-  area.addEventListener('click', (event) => {
-    if ((event.target as HTMLElement).closest('summary')) return;
-    selectFrom(event.target);
-  });
-  area.addEventListener('keydown', (event) => {
-    if (event.key !== 'Enter' && event.key !== ' ') return;
-    event.preventDefault();
-    const focusedKey = (event.target as HTMLElement).dataset;
-    selectFrom(event.target);
-    area.querySelector<HTMLElement>(`[data-month="${focusedKey.month}"][data-bid="${focusedKey.bid}"]`)?.focus();
-  });
+const panelToggle = byId<HTMLButtonElement>('panel-toggle');
+panelToggle.addEventListener('click', () => {
+  const isExpanded = panelToggle.getAttribute('aria-expanded') === 'true';
+  panelToggle.setAttribute('aria-expanded', String(!isExpanded));
 });
 
 new ResizeObserver(() => render()).observe(curveBox);
@@ -158,26 +174,39 @@ document.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((button) =
   button.addEventListener('click', () => dispatch({ type: 'preset', position: button.dataset.preset as PresetPosition }));
 });
 
-NUMBER_FIELDS.forEach((id) => numberInput(id).addEventListener('input', render));
-offerInputs.forEach((input) => input.addEventListener('input', render));
+const membersInput = numberInput('members');
+let scenariosBeforeMembersEdit = scenarioState.scenarios;
+membersInput.addEventListener('focus', () => {
+  scenariosBeforeMembersEdit = scenarioState.scenarios;
+});
+// A half-typed group size, such as the 3 of 30, must not delete the chosen months above it.
+membersInput.addEventListener('input', () => {
+  scenarioState = scenarioReducer({ ...scenarioState, scenarios: scenariosBeforeMembersEdit }, { type: 'setMembers', members: readParams().members });
+});
+
+numberInputs.forEach((input) => {
+  input.addEventListener('input', () => {
+    render();
+    showFieldErrors(numberInputs.filter((other) => other.getAttribute('aria-invalid') === 'true'));
+  });
+  input.addEventListener('change', () => showFieldErrors(numberInputs));
+});
 modeInputs.forEach((input) => input.addEventListener('change', render));
 keptToSavingsInput.addEventListener('change', render);
 
 byId('reset').addEventListener('click', () => {
-  NUMBER_FIELDS.forEach((id) => {
-    const input = numberInput(id);
-    input.value = input.dataset.default ?? '';
-  });
-  offerInputs.forEach((input) => {
+  numberInputs.forEach((input) => {
     input.value = input.dataset.default ?? '';
   });
   modeInputs.forEach((input) => {
     input.checked = input.dataset.default === 'true';
   });
   keptToSavingsInput.checked = false;
-  scenarioState = { members: 25, scenarios: DEFAULT_SCENARIOS, error: null };
+  scenarioState = buildDefaultScenarioState();
   selectedKey = null;
   render();
+  showFieldErrors(numberInputs);
 });
 
 render();
+showFieldErrors(numberInputs);

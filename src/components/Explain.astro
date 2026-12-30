@@ -10,7 +10,7 @@ const notes: [topic: string, text: string][] = [
 ];
 ---
 <section class="chart-card explain" aria-labelledby="explain-title">
-  <h2 id="explain-title">Cách tính</h2>
+  <h2 id="explain-title" tabindex="-1">Cách tính</h2>
   <div class="tabs" role="tablist" aria-label="Cách tính">
     <button type="button" role="tab" id="tab-plain" aria-controls="panel-plain" aria-selected="true">Dễ hiểu</button>
     <button type="button" role="tab" id="tab-detail" aria-controls="panel-detail" aria-selected="false" tabindex="-1">Chi tiết</button>
@@ -21,7 +21,7 @@ const notes: [topic: string, text: string][] = [
   <div role="tabpanel" id="panel-detail" aria-labelledby="tab-detail" tabindex="0" hidden>
     <div id="formula-lines"></div>
     <ul id="formula-notes" class="formula-notes"></ul>
-    <div id="ledger" class="ledger-wrap"></div>
+    <div id="ledger" class="ledger-wrap" role="region" aria-label="Bảng theo tháng" tabindex="0"></div>
   </div>
   <ul class="notes">
     {notes.map(([topic, text]) => <li><b>{topic}:</b> <Fragment set:html={emphasizeFigures(text)} /></li>)}

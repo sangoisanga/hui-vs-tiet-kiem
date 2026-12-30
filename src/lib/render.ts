@@ -1,6 +1,7 @@
 import { profitBars, profitCurve, type SegmentKind } from './chart';
-import type { Outcome, Params, Scenario } from './hui';
+import type { InterestRule, Outcome, Params, Scenario } from './hui';
 import { emphasizeFigures } from './number-view';
+import { HU_MUC_TIEU_LABEL } from './rates';
 import { scenarioKey } from './scenarios';
 
 export interface ResultsView {
@@ -13,12 +14,13 @@ export interface ResultsView {
 export interface ResultsHtml {
   verdict: string;
   table: string;
-  cards: string;
 }
 
 const MILLION = 1_000_000;
-const NOT_APPLICABLE = '<span class="na">n/a</span>';
-export const savingsLabel = (params: Params) => (params.interestRule.kind === 'bestOffer' ? 'Gửi lãi cao nhất' : 'Hũ tiết kiệm');
+const NOT_APPLICABLE = '<span class="na">không có</span>';
+const SAVINGS_LABELS: Record<InterestRule['kind'], string> = { flat: 'Lãi cố định', huMucTieu: HU_MUC_TIEU_LABEL, bestOffer: 'Săn lãi cao nhất' };
+
+export const savingsLabel = (params: Params) => SAVINGS_LABELS[params.interestRule.kind];
 
 export function formatMillions(dong: number, digits = 1): string {
   const factor = 10 ** digits;
@@ -50,7 +52,7 @@ export function scenarioLabel(scenario: Scenario, members: number): string {
 function deltaText(outcome: Outcome, savings: Outcome): string {
   const delta = outcome.profit - savings.profit;
   const tone = toneClass(delta);
-  if (tone === 'dim') return '<span class="dim">bằng hũ</span>';
+  if (tone === 'dim') return '<span class="dim">bằng gửi tiết kiệm</span>';
   const word = tone === 'pos' ? 'hơn' : 'kém';
   return `<span class="${tone}">${word} ${formatMoney(Math.abs(delta))}</span>`;
 }
@@ -94,43 +96,29 @@ const money = (row: Row, dong: number) => (row.isSavings ? NOT_APPLICABLE : form
 
 const signed = (dong: number) => `<span class="${toneClass(dong)}">${formatSignedMillions(dong)}</span>`;
 
-const selectable = (outcome: Outcome, selectedKey: string | undefined) => {
-  const key = scenarioKey(outcome.scenario);
-  return `data-month="${outcome.scenario.month}" data-bid="${outcome.scenario.bid}" data-selected="${key === selectedKey}" tabindex="0"`;
-};
-
 function tableRow(row: Row, savings: Outcome, selectedKey: string | undefined): string {
   const o = row.outcome;
   const cells = [
+    `<strong>${signed(o.profit)}</strong>`,
+    row.isSavings ? NOT_APPLICABLE : buildChangeHtml(o.profit - savings.profit),
+    row.isSavings ? NOT_APPLICABLE : signed(o.huiGain),
+    formatMillions(o.interest),
     money(row, o.received),
     money(row, o.bidPaid),
     money(row, o.fee),
-    row.isSavings ? NOT_APPLICABLE : signed(o.huiGain),
-    formatMillions(o.interest),
-    `<strong>${signed(o.profit)}</strong>`,
-    row.isSavings ? NOT_APPLICABLE : buildChangeHtml(o.profit - savings.profit),
   ];
   const rowClass = [row.isSavings ? 'savings' : 'hui', row.isBest ? 'best' : ''].filter(Boolean).join(' ');
-  return `<tr class="${rowClass}" ${selectable(o, selectedKey)}><th scope="row">${row.label}${badge(row)}<small>${row.bidText}</small></th>${cells.map((cell) => `<td>${cell}</td>`).join('')}</tr>`;
+  return `<tr class="${rowClass}" data-month="${o.scenario.month}" data-bid="${o.scenario.bid}" data-selected="${scenarioKey(o.scenario) === selectedKey}"><th scope="row">${row.label}${badge(row)}<small>${row.bidText}</small></th>${cells.map((cell) => `<td>${cell}</td>`).join('')}</tr>`;
 }
 
-const TABLE_HEAD = ['Phương án', 'Tiền hốt', 'Thăm trả', 'Tiền cò', 'Lời từ hụi', 'Lãi ngân hàng', 'Lời', 'So với hũ'];
-
-function card(row: Row, savings: Outcome, selectedKey: string | undefined): string {
-  const o = row.outcome;
-  const details = row.isSavings
-    ? [['Tiền gửi', formatMillions(o.out)], ['Lãi ngân hàng', formatMillions(o.interest)]]
-    : [['Tiền hốt', money(row, o.received)], ['Thăm trả', money(row, o.bidPaid)], ['Tiền cò', money(row, o.fee)], ['Lời từ hụi', signed(o.huiGain)], ['Lãi ngân hàng', formatMillions(o.interest)]];
-  const compare = row.isSavings ? '<span class="dim">mốc so sánh</span>' : buildChangeHtml(o.profit - savings.profit);
-  const list = details.map(([term, value]) => `<dt>${term}</dt><dd>${value}</dd>`).join('');
-  return `<article class="card ${row.isSavings ? 'savings' : 'hui'}${row.isBest ? ' best' : ''}" ${selectable(o, selectedKey)}><h3>${row.label}${badge(row)}</h3><p class="card-sub">${row.bidText}</p><p class="card-profit">${signed(o.profit)}</p><p class="card-compare">${compare}</p><details><summary>Chi tiết</summary><dl>${list}</dl></details></article>`;
-}
+const TABLE_HEAD = ['Phương án', 'Lời', 'So với tiết kiệm', 'Lời từ hụi', 'Lãi ngân hàng', 'Tiền hốt', 'Thăm trả', 'Tiền cò'];
 
 function verdict(rows: Row[], view: ResultsView): string {
   const best = rows.find((row) => row.isBest)!;
   const savingsText = `${savingsLabel(view.params)} lời ${formatMoney(view.savings.profit)}.`;
-  const spent = `Cả hai cách cùng bỏ ra ${formatMoney(view.savings.out)} trong ${view.params.members - 1} tháng.`;
-  if (best.isSavings) return emphasizeFigures(`${spent} ${savingsText} Không phương án hụi nào lời hơn hũ.`);
+  if (view.outcomes.length === 0) return emphasizeFigures(`${savingsText} Bạn chưa chọn tháng hốt nào. Thêm một tháng để so sánh.`);
+  const spent = `Cả hai cách cùng bỏ ra ${formatMoney(view.savings.out)} trong ${view.params.members - 1} tháng. Dây hụi có ${view.params.members} kỳ, nhưng tháng hốt bạn nhận tiền nên không đóng.`;
+  if (best.isSavings) return emphasizeFigures(`${spent} ${savingsText} Không phương án hụi nào lời hơn gửi tiết kiệm.`);
   return emphasizeFigures(`${spent} ${savingsText} Lời nhất là <b>${best.label}</b> với ${formatMoney(best.outcome.profit)}, ${deltaText(best.outcome, view.savings)}.`);
 }
 
@@ -141,13 +129,14 @@ export function renderResults(view: ResultsView): ResultsHtml {
   return {
     verdict: verdict(rows, view),
     table: `<table>${head}${body}</table>`,
-    cards: rows.map((row) => card(row, view.savings, view.selectedKey)).join(''),
   };
 }
 
 export function outcomeLabel(outcome: Outcome, params: Params): string {
   return outcome.scenario.month === 0 ? savingsLabel(params) : scenarioLabel(outcome.scenario, params.members);
 }
+
+export const describeAssumptions = (params: Params) => `${params.members} phần, mức hụi ${formatMoney(params.contribution)}, thăm ${formatMoney(params.normalBid)}, tiền cò ${formatMoney(params.fee)}, ${savingsLabel(params)}`;
 
 const px = (value: number) => value.toFixed(2);
 
@@ -156,11 +145,10 @@ export function renderBars(view: ResultsView): string {
   const legend = `<p class="bar-legend"><span class="legend-item"><span class="swatch seg-hui"></span>Lời từ hụi, tính từ 0</span><span class="legend-item"><span class="swatch seg-interest"></span>Lãi ngân hàng, cộng tiếp đến tổng lời</span><span class="legend-item"><svg width="24" height="10" aria-hidden="true"><line class="baseline-line" x1="0" x2="24" y1="5" y2="5" /></svg>${savingsLabel(view.params)} lời ${formatMoney(view.savings.profit)}</span></p>`;
   const laneY: Record<SegmentKind, number> = { hui: 3, interest: 15 };
   const rows = layout.bars.map(({ outcome, segments }) => {
-    const isSavings = outcome.scenario.month === 0;
     const isSelected = scenarioKey(outcome.scenario) === view.selectedKey;
     const rects = segments.map((segment) => `<rect class="seg-${segment.kind}" x="${px(segment.x)}" y="${laneY[segment.kind]}" width="${px(Math.max(segment.width, 0.4))}" height="10" />`).join('');
     const track = `<svg class="bartrack" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true">${rects}<line class="zero-line" x1="${px(layout.zeroX)}" x2="${px(layout.zeroX)}" y1="0" y2="28" vector-effect="non-scaling-stroke" /><line class="baseline-line" x1="${px(layout.baselineX)}" x2="${px(layout.baselineX)}" y1="0" y2="28" vector-effect="non-scaling-stroke" /></svg>`;
-    return `<div class="barrow${isSavings ? ' savings' : ''}" role="button" tabindex="0" aria-pressed="${isSelected}" data-month="${outcome.scenario.month}" data-bid="${outcome.scenario.bid}"><span class="barlabel">${outcomeLabel(outcome, view.params)}</span>${track}<span class="barval ${toneClass(outcome.profit)}">${formatSignedMillions(outcome.profit)}</span></div>`;
+    return `<button type="button" class="barrow" aria-pressed="${isSelected}" data-month="${outcome.scenario.month}" data-bid="${outcome.scenario.bid}"><span class="barlabel">${outcomeLabel(outcome, view.params)}</span>${track}<span class="barval ${toneClass(outcome.profit)}">${formatSignedMillions(outcome.profit)}</span></button>`;
   });
   return legend + rows.join('');
 }
@@ -196,8 +184,8 @@ export function renderCurve(view: ResultsView, keptToSavings: boolean, width: nu
   </svg>`;
   const note =
     curve.breakEvenMonth === null
-      ? 'Với thăm thường, không tháng hốt nào lời hơn hũ.'
-      : `Với thăm thường, tháng hốt sớm nhất lời hơn hũ là tháng ${curve.breakEvenMonth}. Trục ngang là tháng hốt. Đường nét đứt là lời của hũ. Mỗi chấm là một tháng bạn chọn.`;
+      ? 'Với thăm thường, không tháng hốt nào lời hơn gửi tiết kiệm.'
+      : `Với thăm thường, tháng hốt sớm nhất lời hơn gửi tiết kiệm là tháng ${curve.breakEvenMonth}. Trục ngang là tháng hốt. Đường nét đứt là lời khi gửi tiết kiệm. Mỗi chấm là một tháng bạn chọn.`;
   return { svg, note };
 }
 
@@ -205,10 +193,10 @@ export function renderChips(scenarios: Scenario[], members: number): string {
   return scenarios
     .map((s) => {
       const isLast = s.month === members;
-      const nextBid = s.bid === 'normal' ? 'thấp' : 'thường';
+      const [currentBid, nextBid] = s.bid === 'low' ? ['thăm thấp', 'thăm thường'] : ['thăm thường', 'thăm thấp'];
       const toggle = isLast
         ? '<span class="chip-bid dim">không cần bỏ thăm</span>'
-        : `<button type="button" class="chip-bid" data-action="toggle" aria-label="Đổi tháng ${s.month} sang thăm ${nextBid}">${s.bid === 'low' ? 'thăm thấp' : 'thăm thường'}</button>`;
+        : `<button type="button" class="chip-bid" data-action="toggle" aria-label="${currentBid}, đổi tháng ${s.month} sang ${nextBid}">${currentBid}</button>`;
       return `<li class="chip ${s.bid}" data-month="${s.month}" data-bid="${s.bid}"><span class="chip-month">Tháng ${s.month}</span>${toggle}<button type="button" class="chip-remove" data-action="remove" aria-label="Xóa tháng ${s.month}${s.bid === 'low' ? ' thăm thấp' : ''}">×</button></li>`;
     })
     .join('');

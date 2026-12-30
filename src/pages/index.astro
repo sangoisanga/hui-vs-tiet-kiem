@@ -6,18 +6,22 @@ import Charts from '../components/Charts.astro';
 import Explain from '../components/Explain.astro';
 ---
 <Base title="Hụi hay gửi tiết kiệm" description="So sánh lời khi chơi hụi bỏ thăm và khi gửi tiết kiệm ngân hàng, theo từng tháng hốt.">
+  <a class="skip-link" href="#results">Đến kết quả</a>
   <header class="page-head">
     <div class="eyebrow">So sánh hụi và gửi tiết kiệm</div>
     <h1>Có tiền nhàn rỗi mỗi tháng: gửi tiết kiệm hay chơi hụi?</h1>
-    <p class="lead">Chọn tháng hốt và so lời với gửi tiết kiệm. Cách tính hụi khớp với số tiền trong bản án của tòa. Lãi tiết kiệm tính riêng cho từng lần gửi, theo Thông tư 14/2017/TT-NHNN. Đơn vị: triệu đồng, trừ số có dấu %.</p>
+    <p class="lead">Chọn tháng hốt và so lời với gửi tiết kiệm. Đơn vị: triệu đồng, trừ số có dấu %.</p>
   </header>
+  <section class="chart-card" aria-label="Kết luận">
+    <p id="verdict" class="verdict" aria-live="polite"></p>
+    <p class="sub">Hụi không có bảo hiểm tiền gửi. Nếu chủ hụi không trả được tiền hoặc bỏ trốn, bạn có thể mất cả gốc đã đóng. Kết quả trên trang chưa tính rủi ro này.</p>
+  </section>
   <div class="layout">
     <InputsPanel />
-    <main class="results">
-      <p id="verdict" class="verdict" aria-live="polite"></p>
+    <div id="results" class="results" tabindex="-1">
       <Charts />
       <Results />
-    </main>
+    </div>
   </div>
   <Explain />
   <script>
