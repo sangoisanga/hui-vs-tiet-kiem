@@ -14,19 +14,18 @@ const byMonthThenBid = (a: Outcome, b: Outcome) => compareScenarios(a.scenario, 
 
 export type SegmentKind = 'hui' | 'offset' | 'interest';
 
-export interface BarSegment {
+interface BarSegment {
   kind: SegmentKind;
   x: number;
   width: number;
 }
 
-export interface Bar {
+interface Bar {
   outcome: Outcome;
   segments: BarSegment[];
-  profitX: number;
 }
 
-export interface BarsLayout {
+interface BarsLayout {
   bars: Bar[];
   zeroX: number;
   baselineX: number;
@@ -48,27 +47,25 @@ export function profitBars(outcomes: Outcome[], baselineProfit: number, width: n
   const scale = linearScale(extent([...values, baselineProfit]), [0, width]);
   const bars = [...outcomes].sort(byMonthThenBid).map((outcome) => ({
     outcome,
-    segments: profitParts(outcome).map((part) => ({ kind: part.kind, x: scale(part.start), width: scale(part.end) - scale(part.start) })),
-    profitX: scale(outcome.profit),
-  }));
+    segments: profitParts(outcome).map((part) => ({ kind: part.kind, x: scale(part.start), width: scale(part.end) - scale(part.start) })),  }));
   return { bars, zeroX: scale(0), baselineX: scale(baselineProfit) };
 }
 
-export interface CurvePoint {
+interface CurvePoint {
   month: number;
   profit: number;
   x: number;
   y: number;
 }
 
-export interface PlotArea {
+interface PlotArea {
   left: number;
   right: number;
   top: number;
   bottom: number;
 }
 
-export interface ProfitCurve {
+interface ProfitCurve {
   points: CurvePoint[];
   plot: PlotArea;
   zeroY: number;

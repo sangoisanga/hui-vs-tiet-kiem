@@ -7,7 +7,7 @@ const m = (dong: number) => toTexNumber(formatMillions(dong));
 
 export const formatRate = (ratePercent: number) => `${ratePercent.toLocaleString('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`;
 
-export const describeSteps = (steps: DepositStep[], separator = ' → ') => (steps.length === 0 ? 'không gửi' : steps.map((step) => `${step.label} ${step.months} tháng ${formatRate(step.ratePercent)}`).join(separator));
+const describeSteps = (steps: DepositStep[], separator = ' → ') => (steps.length === 0 ? 'không gửi' : steps.map((step) => `${step.label} ${step.months} tháng ${formatRate(step.ratePercent)}`).join(separator));
 
 const describeStepsInSentence = (steps: DepositStep[]) => describeSteps(steps, ', rồi ');
 
@@ -89,7 +89,7 @@ export function interestNotes(params: Params): string[] {
   }
 }
 
-export interface Formula {
+interface Formula {
   label: string;
   expression: string;
   numbers: string;

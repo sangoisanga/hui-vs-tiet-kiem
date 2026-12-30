@@ -45,11 +45,10 @@ export interface Outcome {
   fee: number;
   huiGain: number;
   interest: number;
-  wealth: number;
   profit: number;
 }
 
-export const SAVINGS_SCENARIO: Scenario = { month: 0, bid: 'normal' };
+const SAVINGS_SCENARIO: Scenario = { month: 0, bid: 'normal' };
 
 function flatStep(ratePercent: number, amount: number, month: number, params: Params): DepositStep[] {
   const fromDay = dayOfMonth(month);
@@ -57,7 +56,7 @@ function flatStep(ratePercent: number, amount: number, month: number, params: Pa
   return [{ label: 'Lãi cố định', months: params.members - month + 1, ratePercent, fromDay, toDay, amount, interest: simpleInterest(amount, ratePercent, toDay - fromDay) }];
 }
 
-export function depositSteps(amount: number, month: number, params: Params): DepositStep[] {
+function depositSteps(amount: number, month: number, params: Params): DepositStep[] {
   if (amount <= 0) return [];
   const rule = params.interestRule;
   switch (rule.kind) {
@@ -89,8 +88,7 @@ function summarize(scenario: Scenario, ledger: LedgerRow[], out: number): Outcom
   const bidPaid = sum('bidPaid');
   const fee = sum('fee');
   const interest = sum('interest');
-  const wealth = kept + received + interest;
-  return { scenario, ledger, out, paid: sum('paid'), kept, received, bidPaid, fee, huiGain: kept - bidPaid - fee, interest, wealth, profit: wealth - out };
+  return { scenario, ledger, out, paid: sum('paid'), kept, received, bidPaid, fee, huiGain: kept - bidPaid - fee, interest, profit: kept + received + interest - out };
 }
 
 function huiEntry(params: Params, scenario: Scenario, month: number): Partial<LedgerRow> {
@@ -115,5 +113,5 @@ export function simulateSavings(params: Params): Outcome {
     ledger.push(ledgerRow(params, month, { paid: params.contribution }, params.contribution));
   }
   const outcome = summarize(SAVINGS_SCENARIO, ledger, (params.members - 1) * params.contribution);
-  return { ...outcome, wealth: outcome.out + outcome.interest, profit: outcome.interest };
+  return { ...outcome, profit: outcome.interest };
 }

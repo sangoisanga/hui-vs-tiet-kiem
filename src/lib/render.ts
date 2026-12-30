@@ -3,14 +3,14 @@ import type { InterestRule, Outcome, Params, Scenario } from './hui';
 import { emphasizeFigures } from './number-view';
 import { scenarioKey } from './scenarios';
 
-export interface ResultsView {
+interface ResultsView {
   params: Params;
   savings: Outcome;
   outcomes: Outcome[];
   selectedKey?: string;
 }
 
-export interface ResultsHtml {
+interface ResultsHtml {
   verdict: string;
   table: string;
 }
@@ -60,7 +60,7 @@ function deltaText(outcome: Outcome, savings: Outcome): string {
   return `<span class="${tone}">${word} gửi tiết kiệm ${formatMoney(Math.abs(delta))}</span>`;
 }
 
-export function buildChangeHtml(dong: number): string {
+function buildChangeHtml(dong: number): string {
   const tone = toneClass(dong);
   const number = formatSignedMillions(dong);
   if (tone === 'dim') return `<span class="change">${number}</span>`;
@@ -110,7 +110,7 @@ function tableRow(row: Row, savings: Outcome, selectedKey: string | undefined): 
     money(row, o.bidPaid),
     money(row, o.fee),
   ];
-  const rowClass = [row.isSavings ? 'savings' : 'hui', row.isBest ? 'best' : ''].filter(Boolean).join(' ');
+  const rowClass = [row.isSavings ? 'savings' : '', row.isBest ? 'best' : ''].filter(Boolean).join(' ');
   const isSelected = scenarioKey(o.scenario) === selectedKey;
   const select = `<button type="button" class="row-select" aria-pressed="${isSelected}">${row.label}</button>`;
   return `<tr class="${rowClass}" data-month="${o.scenario.month}" data-bid="${o.scenario.bid}" data-selected="${isSelected}"><th scope="row">${select}${badge(row)}<small>${row.bidText}</small></th>${cells.map((cell) => `<td>${cell}</td>`).join('')}</tr>`;
@@ -129,7 +129,7 @@ function verdict(rows: Row[], view: ResultsView): string {
 
 export function renderResults(view: ResultsView): ResultsHtml {
   const rows = buildRows(view);
-  const head = `<thead><tr>${TABLE_HEAD.map((title, index) => `<th scope="col"${index === 0 ? ' class="corner"' : ''}>${title}</th>`).join('')}</tr></thead>`;
+  const head = `<thead><tr>${TABLE_HEAD.map((title) => `<th scope="col">${title}</th>`).join('')}</tr></thead>`;
   const body = `<tbody>${rows.map((row) => tableRow(row, view.savings, view.selectedKey)).join('')}</tbody>`;
   return {
     verdict: verdict(rows, view),
@@ -168,11 +168,11 @@ export function renderCurve(view: ResultsView, keptToSavings: boolean, width: nu
   const axisLabelYs = [curve.zeroY, curve.baselineY];
   const rangeLabels = curve.profitRange
     .filter((profit) => axisLabelYs.every((y) => Math.abs(curve.yOf(profit) - y) >= 14))
-    .map((profit) => `<text class="axis" x="${plot.left - 6}" y="${px(curve.yOf(profit) + 4)}" text-anchor="end">${formatMillions(profit)}</text>`)
+    .map((profit) => `<text x="${plot.left - 6}" y="${px(curve.yOf(profit) + 4)}" text-anchor="end">${formatMillions(profit)}</text>`)
     .join('');
   const path = curve.points.map((point, i) => `${i === 0 ? 'M' : 'L'}${px(point.x)},${px(point.y)}`).join(' ');
   const ticks = curveTicks(view.params.members)
-    .map((month) => `<text class="axis" x="${px(curve.xOf(month))}" y="${px(plot.bottom + 18)}" text-anchor="middle">${month}</text>`)
+    .map((month) => `<text x="${px(curve.xOf(month))}" y="${px(plot.bottom + 18)}" text-anchor="middle">${month}</text>`)
     .join('');
   const dots = [...view.outcomes]
     .map((o) => {
@@ -184,13 +184,13 @@ export function renderCurve(view: ResultsView, keptToSavings: boolean, width: nu
   if (curve.breakEvenMonth !== null) {
     const x = curve.xOf(curve.breakEvenMonth);
     const isNearRightEdge = x > plot.right - 60;
-    breakEven = `<line class="break-even" x1="${px(x)}" x2="${px(x)}" y1="${px(plot.top)}" y2="${px(plot.bottom)}" /><text class="axis strong" text-anchor="${isNearRightEdge ? 'end' : 'start'}" x="${px(isNearRightEdge ? x - 6 : x + 6)}" y="${px(plot.bottom - 6)}">tháng ${curve.breakEvenMonth}</text>`;
+    breakEven = `<line class="break-even" x1="${px(x)}" x2="${px(x)}" y1="${px(plot.top)}" y2="${px(plot.bottom)}" /><text class="strong"text-anchor="${isNearRightEdge ? 'end' : 'start'}" x="${px(isNearRightEdge ? x - 6 : x + 6)}" y="${px(plot.bottom - 6)}">tháng ${curve.breakEvenMonth}</text>`;
   }
   const svg = `<svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="group" aria-label="Lời theo tháng hốt, thăm thường">
     <line class="zero-line" x1="${plot.left}" x2="${plot.right}" y1="${px(curve.zeroY)}" y2="${px(curve.zeroY)}" />
-    <text class="axis" x="${plot.left - 6}" y="${px(curve.zeroY + 4)}" text-anchor="end">0</text>
+    <text x="${plot.left - 6}" y="${px(curve.zeroY + 4)}" text-anchor="end">0</text>
     <line class="baseline-line" x1="${plot.left}" x2="${plot.right}" y1="${px(curve.baselineY)}" y2="${px(curve.baselineY)}" />
-    <text class="axis sav" x="${plot.left - 6}" y="${px(curve.baselineY + 4)}" text-anchor="end">${formatMillions(curve.baselineProfit)}</text>
+    <text class="sav"x="${plot.left - 6}" y="${px(curve.baselineY + 4)}" text-anchor="end">${formatMillions(curve.baselineProfit)}</text>
     ${rangeLabels}
     ${breakEven}
     <path class="curve-line" d="${path}" />

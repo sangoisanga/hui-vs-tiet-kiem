@@ -34,9 +34,7 @@ describe('profitBars', () => {
     expect(bar!.segments).toEqual([
       { kind: 'hui', x: 0, width: 80 },
       { kind: 'interest', x: 80, width: 20 },
-    ]);
-    expect(bar!.profitX).toBe(100);
-  });
+    ]);  });
 
   it('starts bank interest at a negative hụi gain, so it shows how much of the loss it wins back', () => {
     const [bar] = profitBars([withParts(1, -24, 12)], 0, 36).bars;
@@ -44,9 +42,7 @@ describe('profitBars', () => {
     expect(rounded).toEqual([
       { kind: 'hui', x: 0, width: 36 },
       { kind: 'offset', x: 0, width: 18 },
-    ]);
-    expect(bar!.profitX).toBeCloseTo(18);
-  });
+    ]);  });
 
   it('splits bank interest at zero when it is larger than the hụi loss', () => {
     const [bar] = profitBars([withParts(1, -24, 36)], 0, 36).bars;

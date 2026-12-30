@@ -1,4 +1,4 @@
-export interface Source {
+interface Source {
   title: string;
   publisher: string;
   date: string;
@@ -24,7 +24,7 @@ export const SOURCES = {
 
 export type SourceId = keyof typeof SOURCES;
 
-export interface Reference {
+interface Reference {
   title: string;
   note: string;
   url: string;

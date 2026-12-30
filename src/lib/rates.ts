@@ -124,12 +124,12 @@ export const huMucTieuRate = (days: number) => HU_MUC_TIEU_BANDS.find((band) => 
 
 export const simpleInterest = (amount: number, ratePercent: number, days: number) => Math.round((amount * ratePercent * days) / 100 / 365);
 
-export interface Quote {
+interface Quote {
   label: string;
   ratePercent: number;
 }
 
-export type QuoteFn = (months: number, days: number, amount: number) => Quote | null;
+type QuoteFn = (months: number, days: number, amount: number) => Quote | null;
 
 export const huMucTieuQuote: QuoteFn = (_months, days) => {
   const ratePercent = huMucTieuRate(days);

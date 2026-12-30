@@ -1,6 +1,6 @@
 import type { Params, Scenario } from '../hui';
 
-export interface CourtCase {
+interface CourtCase {
   name: string;
   source: string;
   quote: string;
