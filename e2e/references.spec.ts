@@ -2,6 +2,16 @@ import { expect, test } from '@playwright/test';
 
 const BANK_NAMES = /vpbank|cake|ocb|cbbank/i;
 
+test('a phone shows the term and the rate without sideways scroll', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/nguon/');
+  const rate = page.locator('.ref-table').first().locator('tbody tr').first().locator('td').nth(1);
+  await expect(rate).toContainText('4,75');
+  const box = (await rate.boundingBox())!;
+  expect(box.x + box.width).toBeLessThanOrEqual(320);
+  await expect(page.locator('.ref-table').first()).not.toContainText('n/a');
+});
+
 test('the main page shows no bank name, even with every panel open in both modes', async ({ page }) => {
   await page.goto('/');
   await page.getByText('Bảng lãi suất').click();

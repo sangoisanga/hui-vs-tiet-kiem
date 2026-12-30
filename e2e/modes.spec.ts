@@ -11,11 +11,11 @@ const savingsProfit = (page: import('@playwright/test').Page) => profitOf(page, 
 
 test('switching to "Săn lãi cao nhất" raises the savings profit and shows a bank chain in the ledger', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('#profit-bars .barrow[data-month="0"] .barlabel')).toHaveText('Hũ mục tiêu');
+  await expect(page.locator('#profit-bars .barrow[data-month="0"] .barlabel')).toHaveText('Gửi tiết kiệm (hũ mục tiêu)');
   const huMucTieu = await savingsProfit(page);
 
   await page.getByText('Săn lãi cao nhất', { exact: true }).click();
-  await expect(page.locator('#profit-bars .barrow[data-month="0"] .barlabel')).toHaveText('Săn lãi cao nhất');
+  await expect(page.locator('#profit-bars .barrow[data-month="0"] .barlabel')).toHaveText('Gửi tiết kiệm (săn lãi cao nhất)');
   expect(await savingsProfit(page)).toBeGreaterThan(huMucTieu);
 
   await page.locator('#profit-bars .barrow[data-month="0"]').click();

@@ -43,9 +43,14 @@ describe('profitBars', () => {
     const rounded = bar!.segments.map((segment) => ({ ...segment, x: Math.round(segment.x), width: Math.round(segment.width) }));
     expect(rounded).toEqual([
       { kind: 'hui', x: 0, width: 36 },
-      { kind: 'interest', x: 0, width: 18 },
+      { kind: 'offset', x: 0, width: 18 },
     ]);
     expect(bar!.profitX).toBeCloseTo(18);
+  });
+
+  it('splits bank interest at zero when it is larger than the hụi loss', () => {
+    const [bar] = profitBars([withParts(1, -24, 36)], 0, 36).bars;
+    expect(bar!.segments.map((segment) => segment.kind)).toEqual(['hui', 'offset', 'interest']);
   });
 
   it('draws only bank interest for savings', () => {

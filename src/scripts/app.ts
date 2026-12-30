@@ -20,6 +20,8 @@ const keptToSavingsInput = numberInput('keptToSavings');
 
 const profitBars = byId('profit-bars');
 const curveBox = byId('profit-curve');
+const presetButtons = document.querySelectorAll<HTMLButtonElement>('[data-preset]');
+const readPresetAction = (button: HTMLButtonElement): ScenarioAction => ({ type: 'preset', position: button.dataset.preset as PresetPosition });
 
 const numberInputs = [...NUMBER_FIELDS.map(numberInput), ...offerInputs];
 const lastValidValues = new Map<HTMLInputElement, number>();
@@ -75,6 +77,8 @@ function render(): void {
   if (params.members !== scenarioState.members) scenarioState = scenarioReducer(scenarioState, { type: 'setMembers', members: params.members });
   monthInput.max = String(params.members);
   monthError.textContent = scenarioState.error ?? '';
+  monthInput.setAttribute('aria-invalid', String(scenarioState.error !== null));
+  presetButtons.forEach((button) => button.setAttribute('aria-disabled', String(scenarioReducer(scenarioState, readPresetAction(button)).error !== null)));
   chipList.innerHTML = renderChips(scenarioState.scenarios, params.members);
 
   const keptToSavings = keptToSavingsInput.checked;
@@ -170,8 +174,8 @@ byId<HTMLFormElement>('add-month').addEventListener('submit', (event) => {
   if (!scenarioState.error) monthInput.value = '';
 });
 
-document.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((button) => {
-  button.addEventListener('click', () => dispatch({ type: 'preset', position: button.dataset.preset as PresetPosition }));
+presetButtons.forEach((button) => {
+  button.addEventListener('click', () => dispatch(readPresetAction(button)));
 });
 
 const membersInput = numberInput('members');

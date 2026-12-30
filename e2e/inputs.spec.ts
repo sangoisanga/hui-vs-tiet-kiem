@@ -77,6 +77,14 @@ test.describe('month chips at desktop width', () => {
     await expect(page.locator('#normalBid-error')).toHaveText('Nhập số từ 0 đến 0,5. Kết quả đang dùng 0,5.');
   });
 
+  test('a preset that can add nothing is marked disabled until a month is removed', async ({ page }) => {
+    await page.goto('/');
+    const start = page.getByRole('button', { name: 'Đầu', exact: true });
+    await expect(start).toHaveAttribute('aria-disabled', 'true');
+    await page.getByRole('button', { name: 'Xóa tháng 1', exact: true }).click();
+    await expect(start).toHaveAttribute('aria-disabled', 'false');
+  });
+
   test('a month after the last one shows an error and adds nothing', async ({ page }) => {
     await page.goto('/');
     const monthField = page.getByLabel('Tháng hốt', { exact: true });
@@ -84,6 +92,7 @@ test.describe('month chips at desktop width', () => {
     await monthField.press('Enter');
     await expect(page.locator('#month-error')).toHaveText('Nhập tháng từ 1 đến 25');
     await expect(monthField).toHaveValue('26');
+    await expect(monthField).toHaveAttribute('aria-invalid', 'true');
     await expect(page.locator('.chip')).toHaveCount(5);
   });
 

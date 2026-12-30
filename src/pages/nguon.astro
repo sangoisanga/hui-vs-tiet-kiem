@@ -25,12 +25,11 @@ const averageEnd = new Date(HU_MUC_TIEU_AVERAGE_END).toLocaleDateString('vi-VN',
     <p class="sub">Lãi trả cuối kỳ, kênh online, %/năm. Dòng "chưa kiểm chứng" lấy từ tin tổng hợp, chưa đối chiếu với biểu chính thức.</p>
     <div class="ref-table">
       <table>
-        <thead><tr><th scope="col">Nhãn trên trang</th><th scope="col">Ngân hàng</th><th scope="col">Kỳ hạn</th><th scope="col">Lãi suất</th><th scope="col">Tối thiểu<br>đồng</th><th scope="col">Dùng cho</th><th scope="col">Nguồn</th></tr></thead>
+        <thead><tr><th scope="col">Nhãn trên trang</th><th scope="col">Kỳ hạn</th><th scope="col">Lãi suất</th><th scope="col">Tối thiểu<br>đồng</th><th scope="col">Dùng cho</th><th scope="col">Nguồn</th></tr></thead>
         <tbody>
           {rows.map((row) => (
             <tr>
-              <th scope="row">{row.label}</th>
-              <td>{row.bank}</td>
+              <th scope="row">{row.label}<small>{row.bank}</small></th>
               <td>{formatMonths(row.months)}</td>
               <td class="num" set:html={buildNumberHtml(formatRate(row.ratePercent))} />
               <td class="num">{amount(row.minAmount)}</td>
@@ -40,11 +39,10 @@ const averageEnd = new Date(HU_MUC_TIEU_AVERAGE_END).toLocaleDateString('vi-VN',
           ))}
           {HU_MUC_TIEU_BANDS.map((band) => (
             <tr>
-              <th scope="row">{HU_MUC_TIEU_LABEL}</th>
-              <td>{HU_MUC_TIEU_BANK}</td>
+              <th scope="row">{HU_MUC_TIEU_LABEL}<small>{HU_MUC_TIEU_BANK}</small></th>
               <td>{band.minDays}–{band.maxDays} ngày</td>
               <td class="num" set:html={buildNumberHtml(formatRate(band.ratePercent))} />
-              <td class="num na">n/a</td>
+              <td class="num na">không có</td>
               <td>Hũ mục tiêu</td>
               <td><a href="#hu-muc-tieu-sheets">Bình quân {HU_MUC_TIEU_SHEETS.length} biểu VPBank</a></td>
             </tr>
@@ -107,10 +105,17 @@ const averageEnd = new Date(HU_MUC_TIEU_AVERAGE_END).toLocaleDateString('vi-VN',
 
 <style is:global>
   .ref-table { overflow-x: auto; }
-  .ref-table th, .ref-table td { text-align: left; vertical-align: top; }
-  .ref-table .num { text-align: right; }
+  .ref-table th, .ref-table td { text-align: left; vertical-align: top; white-space: normal; }
+  .ref-table .num { text-align: right; white-space: nowrap; }
+  .ref-table small { display: block; font-size: var(--text-xs); color: var(--muted); }
+  @media (max-width: 520px) {
+    .ref-table th, .ref-table td { padding-inline: 6px; }
+    .ref-table tbody th { min-width: 104px; }
+    .ref-table td:nth-child(2):not(.num) { min-width: 96px; }
+    .ref-table td:nth-child(n+5):not(.num) { min-width: 180px; }
+  }
   .ref-table td.na { background: repeating-linear-gradient(135deg, transparent 0 5px, color-mix(in srgb, var(--muted) 22%, transparent) 5px 6px); }
-  .flag { margin-left: 6px; padding: 1px 4px; border: 1px solid var(--rule); border-radius: 3px; font-family: var(--mono); font-size: 10px; color: var(--muted); white-space: nowrap; }
-  .ref-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; font-size: 17px; }
-  .ref-list span { display: block; color: var(--muted); font-size: 15px; }
+  .flag { margin-left: 6px; padding: 1px 4px; border: 1px solid var(--rule); border-radius: 3px; font-family: var(--mono); font-size: var(--text-xs); color: var(--muted); white-space: nowrap; }
+  .ref-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; font-size: var(--text-md); }
+  .ref-list span { display: block; color: var(--muted); font-size: var(--text-sm); }
 </style>

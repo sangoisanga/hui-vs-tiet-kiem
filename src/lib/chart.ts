@@ -12,7 +12,7 @@ const extent = (values: number[]): Pair => [Math.min(0, ...values), Math.max(0, 
 
 const byMonthThenBid = (a: Outcome, b: Outcome) => compareScenarios(a.scenario, b.scenario);
 
-export type SegmentKind = 'hui' | 'interest';
+export type SegmentKind = 'hui' | 'offset' | 'interest';
 
 export interface BarSegment {
   kind: SegmentKind;
@@ -34,9 +34,11 @@ export interface BarsLayout {
 
 function profitParts(outcome: Outcome): { kind: SegmentKind; start: number; end: number }[] {
   const gain = outcome.huiGain;
+  const total = gain + outcome.interest;
   const parts = [
     { kind: 'hui' as const, start: Math.min(0, gain), end: Math.max(0, gain) },
-    { kind: 'interest' as const, start: gain, end: gain + outcome.interest },
+    { kind: 'offset' as const, start: Math.min(0, gain), end: Math.min(0, total) },
+    { kind: 'interest' as const, start: Math.max(0, gain), end: Math.max(0, total) },
   ];
   return parts.filter((part) => part.end !== part.start);
 }
@@ -73,18 +75,20 @@ export interface ProfitCurve {
   baselineY: number;
   baselineProfit: number;
   breakEvenMonth: number | null;
+  profitRange: Pair;
   xOf: (month: number) => number;
   yOf: (profit: number) => number;
 }
 
-export function profitCurve(params: Params, keptToSavings: boolean, width: number, height: number, extraProfits: number[] = []): ProfitCurve {
-  const plot = { left: 44, right: width - 12, top: 14, bottom: height - 28 };
+export function profitCurve(params: Params, keptToSavings: boolean, width: number, height: number, extraProfits: number[] = [], fitLeftMargin: (profits: number[]) => number = () => 44): ProfitCurve {
   const baselineProfit = simulateSavings(params).profit;
   const months = Array.from({ length: params.members }, (_, i) => i + 1);
   const profits = months.map((month) => simulate(params, { month, bid: 'normal' }, keptToSavings).profit);
+  const profitRange = extent([...profits, baselineProfit, ...extraProfits]);
+  const plot = { left: fitLeftMargin([baselineProfit, ...profitRange]), right: width - 12, top: 14, bottom: height - 28 };
   const xOf = linearScale([1, params.members], [plot.left, plot.right]);
-  const yOf = linearScale(extent([...profits, baselineProfit, ...extraProfits]), [plot.bottom, plot.top]);
+  const yOf = linearScale(profitRange, [plot.bottom, plot.top]);
   const points = months.map((month, i) => ({ month, profit: profits[i]!, x: xOf(month), y: yOf(profits[i]!) }));
   const breakEven = points.find((point) => point.profit >= baselineProfit);
-  return { points, plot, zeroY: yOf(0), baselineY: yOf(baselineProfit), baselineProfit, breakEvenMonth: breakEven?.month ?? null, xOf, yOf };
+  return { points, plot, zeroY: yOf(0), baselineY: yOf(baselineProfit), baselineProfit, breakEvenMonth: breakEven?.month ?? null, profitRange, xOf, yOf };
 }

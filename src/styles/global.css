@@ -9,6 +9,7 @@
   --color-hui-soft: color-mix(in srgb, var(--color-hui) 14%, var(--paper));
   --color-saving-soft: color-mix(in srgb, var(--color-saving) 7%, var(--paper));
   --size-control: 36px;
+  --text-xs: 13px; --text-sm: 15px; --text-md: 17px; --text-lg: 22px; --text-xl: 30px;
 }
 
 @media (pointer: coarse) {
@@ -21,9 +22,9 @@
 }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 20px/1.5 var(--serif); -webkit-font-smoothing: antialiased; }
 h1, h2, h3 { margin: 0; font-weight: 400; text-wrap: balance; }
-h1 { font-size: clamp(44px, 6vw, 64px); line-height: 1.05; letter-spacing: -0.01em; }
-h2 { font-size: 30px; line-height: 1.2; }
-h3 { font-size: 22px; line-height: 1.25; }
+h1 { font-size: clamp(44px, 3.6vw, 52px); line-height: 1.05; letter-spacing: -0.01em; }
+h2 { font-size: var(--text-xl); line-height: 1.2; }
+h3 { font-size: var(--text-lg); line-height: 1.25; }
 :is(h2, h3) small { font-size: inherit; }
 button, input { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
@@ -41,27 +42,30 @@ summary { cursor: pointer; }
 .change.bad { color: var(--red); }
 .change .arrow { font-size: 0.65em; margin-right: 0.3em; }
 .figure { font-weight: 600; }
-.badge { font-family: var(--mono); font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--green); margin-left: 6px; vertical-align: 2px; white-space: nowrap; }
-.sub { margin: 0; color: var(--muted); font-size: 17px; max-width: 760px; }
+.badge { font-family: var(--mono); font-size: var(--text-xs); letter-spacing: 0.06em; text-transform: uppercase; color: var(--green); margin-left: 6px; vertical-align: 2px; white-space: nowrap; }
+.sub { margin: 0; color: var(--muted); font-size: var(--text-md); max-width: 760px; }
+.risk { margin: 0; max-width: 960px; }
+.risk b { color: var(--red); font-weight: 600; }
 
 .page { max-width: 1360px; margin: 0 auto; padding: 28px 48px 80px; display: flex; flex-direction: column; gap: 48px; }
-.skip-link { position: absolute; top: 8px; left: 8px; z-index: 4; padding: 8px 14px; background: var(--ink); color: var(--paper); font-size: 17px; }
+.skip-link { position: absolute; top: 8px; left: 8px; z-index: 4; padding: 8px 14px; background: var(--ink); color: var(--paper); font-size: var(--text-md); }
 .skip-link:not(:focus) { transform: translateY(-200%); }
 .page-head { display: flex; flex-direction: column; gap: 6px; }
-.eyebrow { font-size: 22px; }
-.lead { margin: 4px 0 0; font-size: 17px; max-width: 640px; }
-a.back { width: fit-content; font-size: 13px; text-decoration: none; color: var(--muted); }
+.eyebrow { font-size: var(--text-lg); }
+.lead { margin: 4px 0 0; font-size: var(--text-md); max-width: 640px; }
+a.back { width: fit-content; font-size: var(--text-xs); text-decoration: none; color: var(--muted); }
 a.back:hover { color: var(--ink); }
 
 .layout { display: grid; gap: 48px; align-items: start; }
 .results { display: flex; flex-direction: column; gap: 48px; min-width: 0; }
-.verdict { margin: 0; padding: 14px 0; border-top: 1px dotted var(--ink); border-bottom: 1px dotted var(--ink); font-size: 24px; line-height: 1.35; }
+.verdict { margin: 0; padding: 14px 0; border-top: 1px dotted var(--ink); border-bottom: 1px dotted var(--ink); font-size: var(--text-lg); line-height: 1.35; }
 .verdict b { font-weight: 600; }
 .chart-card, .ref-card { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.table-wrap, .ledger-wrap, .ref-table { background: linear-gradient(to left, var(--paper) 40%, transparent) right / 40px 100% no-repeat local, linear-gradient(to left, color-mix(in srgb, var(--ink) 18%, transparent), transparent) right / 16px 100% no-repeat; }
 
-table { border-collapse: collapse; width: 100%; font-size: 17px; font-variant-numeric: lining-nums tabular-nums; }
+table { border-collapse: collapse; width: 100%; font-size: var(--text-md); font-variant-numeric: lining-nums tabular-nums; }
 th, td { padding: 6px 12px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--faint); }
-thead th { font-weight: 400; font-family: var(--mono); font-size: 11px; color: var(--muted); border-bottom: 1px solid var(--ink); vertical-align: bottom; }
+thead th { font-weight: 400; font-family: var(--mono); font-size: var(--text-xs); color: var(--muted); border-bottom: 1px solid var(--ink); vertical-align: bottom; }
 th:first-child, td:first-child { text-align: left; position: sticky; left: 0; background: var(--paper); }
 tbody th { font-weight: 400; }
 

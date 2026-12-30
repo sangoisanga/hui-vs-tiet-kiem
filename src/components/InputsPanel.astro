@@ -19,19 +19,6 @@ const fields = [
     <button id="panel-toggle" type="button" aria-expanded="false" aria-controls="panel-body">Đổi giả định và tháng hốt</button>
   </div>
   <div id="panel-body" class="panel-body">
-    <div class="fields">
-      {fields.map((field) => (
-        <div class="field">
-          <label for={field.id}>{field.label}</label>
-          <div class="field-row">
-            <input id={field.id} type="number" inputmode="decimal" min={field.min} max={field.max} step={field.step} value={field.value} data-default={field.value} aria-describedby={`${field.id}-error`} />
-            <span class="unit">{field.unit}</span>
-          </div>
-          <p id={`${field.id}-error`} class="error" role="alert"></p>
-        </div>
-      ))}
-    </div>
-
     <fieldset class="months">
       <legend>Tháng hốt muốn xem</legend>
       <form id="add-month" class="add-row" novalidate>
@@ -46,6 +33,19 @@ const fields = [
       <p id="month-error" class="error" role="alert"></p>
       <ul id="chips" class="chips" aria-label="Các tháng đang xem"></ul>
     </fieldset>
+
+    <div class="fields">
+      {fields.map((field) => (
+        <div class="field">
+          <label for={field.id}>{field.label}</label>
+          <div class="field-row">
+            <input id={field.id} type="number" inputmode="decimal" min={field.min} max={field.max} step={field.step} value={field.value} data-default={field.value} aria-describedby={`${field.id}-error`} />
+            <span class="unit">{field.unit}</span>
+          </div>
+          <p id={`${field.id}-error`} class="error" role="alert"></p>
+        </div>
+      ))}
+    </div>
 
     <fieldset class="modes">
       <legend>Cách gửi tiền tiết kiệm</legend>
@@ -90,43 +90,47 @@ const fields = [
   }
   .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 2px 20px; }
   .field { display: grid; grid-row: span 3; grid-template-rows: subgrid; padding-bottom: 10px; min-width: 0; }
-  .field label { align-self: end; font-size: 16px; color: var(--muted); line-height: 1.3; }
+  .field label { align-self: end; font-size: var(--text-md); color: var(--muted); line-height: 1.3; }
   .field-row { display: flex; align-items: baseline; gap: 8px; }
-  .field-row .unit { flex: 0 0 76px; font-family: var(--mono); font-size: 11px; color: var(--muted); opacity: 1; white-space: nowrap; }
+  .field-row .unit { flex: 0 0 86px; font-family: var(--mono); font-size: var(--text-xs); color: var(--muted); opacity: 1; white-space: nowrap; }
   .panel input[type="number"] { width: 100%; min-width: 0; height: var(--size-control); padding: 0 4px; border: 0; border-bottom: 1px solid var(--ink); border-radius: 0; background: var(--paper); font-size: 20px; font-variant-numeric: lining-nums tabular-nums; }
   .panel input[aria-invalid="true"] { border-bottom: 3px solid var(--red); }
   .months, .modes { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
-  .months legend, .modes legend { padding: 0; margin-bottom: 8px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .months legend, .modes legend { padding: 0; margin-bottom: 8px; font-family: var(--mono); font-size: var(--text-xs); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
   .mode { display: flex; align-items: flex-start; gap: 12px; min-height: var(--size-control); padding: 8px 12px; border: 1px solid var(--rule); border-radius: 6px; cursor: pointer; }
   .mode:hover { border-color: var(--ink); }
   .mode:has(input:checked) { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
   .mode input, .switch input { flex: none; width: 16px; height: 16px; margin: 6px 0 0; accent-color: var(--ink); }
   .mode span { display: flex; flex-direction: column; line-height: 1.3; }
   .mode b { font-weight: 600; }
-  .mode small, .offer small, .switch small { font-size: 15px; color: var(--muted); }
-  .switch { display: flex; align-items: flex-start; gap: 12px; padding: 0 12px; font-size: 17px; cursor: pointer; }
+  .mode small, .offer small, .switch small { font-size: var(--text-sm); color: var(--muted); }
+  .switch { display: flex; align-items: flex-start; gap: 12px; padding: 0 12px; font-size: var(--text-md); cursor: pointer; }
   .switch span { display: flex; flex-direction: column; line-height: 1.3; }
   .rates summary { min-height: var(--size-control); display: flex; align-items: center; }
-  .rates-note { margin: 0 0 8px; font-size: 15px; color: var(--muted); }
+  .rates summary::after { content: "▾"; margin-left: 6px; }
+  .rates[open] summary::after { content: "▴"; }
+  .rates-note { margin: 0 0 8px; font-size: var(--text-sm); color: var(--muted); }
   .offers { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
-  .offer { display: flex; flex-direction: column; gap: 2px; font-size: 16px; }
+  .offer { display: flex; flex-direction: column; gap: 2px; font-size: var(--text-md); }
   .offer label { display: flex; flex-direction: column; }
   .add-row { display: flex; gap: 8px; }
-  .panel button { height: var(--size-control); padding: 0 14px; border: 1px solid var(--ink); border-radius: 6px; background: var(--paper); font-size: 17px; cursor: pointer; }
+  .panel button { height: var(--size-control); padding: 0 14px; border: 1px solid var(--ink); border-radius: 6px; background: var(--paper); font-size: var(--text-md); cursor: pointer; }
   .panel button:hover, .panel button.primary { background: var(--ink); color: var(--paper); }
-  .panel button.ghost { align-self: flex-start; padding: 0; border: 0; background: none; color: var(--muted); font-size: 16px; text-decoration: underline; text-underline-offset: 3px; }
+  .panel button.ghost { align-self: flex-start; padding: 0; border: 0; background: none; color: var(--muted); font-size: var(--text-md); text-decoration: underline; text-underline-offset: 3px; }
   .panel button.ghost:hover { color: var(--ink); }
   .presets { display: flex; gap: 8px; }
   .presets button { flex: 1; }
-  .error { margin: 0; color: var(--red); font-size: 16px; }
+  .panel .presets button[aria-disabled="true"] { border-color: var(--rule); background: none; color: var(--muted); cursor: default; }
+  .error { margin: 0; color: var(--red); font-size: var(--text-md); }
   .error:empty { display: none; }
   .chips { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
   .chip { display: flex; align-items: center; gap: 4px; padding-left: 14px; border: 1px solid var(--rule); border-radius: 999px; }
   .chip:hover { border-color: var(--ink); }
   .chip.low { border-style: dashed; }
   .chip-month { min-width: 72px; }
-  .panel .chip-bid { flex: 1; text-align: left; background: none; border-color: transparent; color: var(--muted); font-size: 16px; }
-  .panel .chip-bid:hover { background: none; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+  .panel .chip-bid { flex: 1; text-align: left; background: none; border-color: transparent; color: var(--muted); font-size: var(--text-md); }
+  .panel button.chip-bid { text-decoration: underline; text-underline-offset: 3px; }
+  .panel .chip-bid:hover { background: none; color: var(--ink); }
   .panel span.chip-bid { height: var(--size-control); display: flex; align-items: center; padding: 0 14px; }
-  .panel .chip-remove { width: var(--size-control); padding: 0; border-color: transparent; border-radius: 50%; font-size: 22px; line-height: 1; }
+  .panel .chip-remove { width: var(--size-control); padding: 0; border-color: transparent; border-radius: 50%; font-size: var(--text-lg); line-height: 1; }
 </style>

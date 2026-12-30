@@ -1,6 +1,6 @@
 import { maturityDay, ownBid, potReceived, simulateSavings, type LedgerRow, type Outcome, type Params } from './hui';
 import { HU_MUC_TIEU_AVERAGE_MONTHS, HU_MUC_TIEU_BANDS, huMucTieuRate, type DepositStep } from './rates';
-import { formatGainOrLoss, formatMillions, formatMoney, formatSignedMillions } from './render';
+import { diffShownProfits, formatGainOrLoss,formatMillions, formatMoney, formatSignedMillions } from './render';
 
 const m = (dong: number) => formatMillions(dong);
 
@@ -11,7 +11,7 @@ export const describeSteps = (steps: DepositStep[], separator = ' → ') => (ste
 const describeStepsInSentence = (steps: DepositStep[]) => describeSteps(steps, ', rồi ');
 
 function compareSentence(outcome: Outcome, savings: Outcome): string {
-  const delta = outcome.profit - savings.profit;
+  const delta = diffShownProfits(outcome, savings);
   if (Math.round(delta / 100_000) === 0) return 'bằng gửi tiết kiệm';
   return `${delta > 0 ? 'hơn' : 'kém'} gửi tiết kiệm ${formatMoney(Math.abs(delta))}`;
 }
