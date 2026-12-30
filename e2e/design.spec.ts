@@ -28,6 +28,21 @@ test.describe('report look on a desktop with a mouse', () => {
     }
   });
 
+  test('shows the delulu logo in the footer of every page', async ({ page }) => {
+    for (const width of [320, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const path of ['/', '/nguon/']) {
+        await page.goto(path);
+        const logo = page.locator('footer').getByRole('img', { name: 'delulu' });
+        await logo.scrollIntoViewIfNeeded();
+        await expect(logo).toBeInViewport({ ratio: 1 });
+        await expect(logo).toHaveJSProperty('complete', true);
+        expect(await logo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+        expect((await logo.boundingBox())!.width).toBe(120);
+      }
+    }
+  });
+
   test('uses 36 px controls', async ({ page }) => {
     await page.goto('/');
     const box = await page.getByRole('button', { name: 'Thêm' }).boundingBox();

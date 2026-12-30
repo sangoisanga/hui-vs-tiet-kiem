@@ -47,6 +47,8 @@ summary { cursor: pointer; }
 .risk b { color: var(--red); font-weight: 600; }
 
 .page { max-width: 1360px; margin: 0 auto; padding: 28px 48px 80px; display: flex; flex-direction: column; gap: 48px; }
+.page-foot { max-width: 1360px; margin: 0 auto; padding: 0 48px 48px; }
+.page-foot img { display: block; }
 .skip-link { position: absolute; top: 8px; left: 8px; z-index: 4; padding: 8px 14px; background: var(--ink); color: var(--paper); font-size: var(--text-md); }
 .skip-link:not(:focus) { transform: translateY(-200%); }
 .page-head { display: flex; flex-direction: column; gap: 6px; }
@@ -76,4 +78,5 @@ tbody th { font-weight: 400; }
 @media (max-width: 960px) {
   body { font-size: 18px; }
   .page { padding: 20px max(20px, env(safe-area-inset-right, 0px)) 48px max(20px, env(safe-area-inset-left, 0px)); gap: 36px; }
+  .page-foot { padding: 0 max(20px, env(safe-area-inset-right, 0px)) 48px max(20px, env(safe-area-inset-left, 0px)); }
 }

@@ -21,3 +21,5 @@ Built with [Astro](https://docs.astro.build).
 ## License
 
 [MIT](LICENSE). The EB Garamond font has its own license in `public/fonts/OFL.txt`.
+
+The delulu name, logo and icons are not covered by this project's license. Copyright (c) 2026 sangoisanga. All rights reserved. See https://github.com/sangoisanga/delulu-brand-assets/blob/main/LICENSE
