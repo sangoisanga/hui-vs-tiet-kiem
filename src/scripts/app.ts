@@ -114,12 +114,23 @@ function selectedOutcome(savings: Outcome, outcomes: Outcome[]): Outcome {
   return outcomes.reduce((best, outcome) => (outcome.profit > best.profit ? outcome : best), outcomes[0] ?? savings);
 }
 
-profitBars.addEventListener('click', (event) => {
-  const bar = (event.target as HTMLElement).closest<HTMLButtonElement>('.barrow');
-  if (!bar) return;
-  selectedKey = `${bar.dataset.month}-${bar.dataset.bid}`;
+function selectClickedScenario(container: HTMLElement, event: Event): void {
+  const scenario = (event.target as Element).closest<HTMLElement | SVGElement>('[data-month]');
+  if (!scenario) return;
+  selectedKey = `${scenario.dataset.month}-${scenario.dataset.bid}`;
   render();
-  profitBars.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus();
+  container.querySelector<HTMLElement | SVGElement>('[aria-pressed="true"]')?.focus();
+}
+
+[profitBars, curveBox, byId('results-table')].forEach((container) => {
+  container.addEventListener('click', (event) => selectClickedScenario(container, event));
+});
+
+// An SVG circle does not turn Enter or Space into a click, as a button does.
+curveBox.addEventListener('keydown', (event) => {
+  if (event.key !== 'Enter' && event.key !== ' ') return;
+  event.preventDefault();
+  selectClickedScenario(curveBox, event);
 });
 
 const panelToggle = byId<HTMLButtonElement>('panel-toggle');

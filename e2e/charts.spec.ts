@@ -21,16 +21,40 @@ test('a click on the month 16 bar selects it everywhere', async ({ page }) => {
 
 test('Enter on a bar selects it and keeps the focus, and the link leads to its calculation', async ({ page }) => {
   await page.goto('/');
-  const bar = page.getByRole('button', { name: 'Hốt đầu kỳ, thăm thấp' });
+  const bar = page.locator('#profit-bars').getByRole('button', { name: 'Hốt tháng 7' });
   await bar.focus();
   await page.keyboard.press('Enter');
   await expect(bar).toHaveAttribute('aria-pressed', 'true');
   await expect(bar).toBeFocused();
 
-  await page.getByRole('link', { name: 'Xem cách tính: Hốt đầu kỳ, thăm thấp' }).click();
+  await page.getByRole('link', { name: 'Xem cách tính: Hốt tháng 7' }).click();
   await expect(page.locator('#explain-title')).toBeInViewport();
-  await expect(page.locator('#explain-title')).toHaveText('Cách tính: Hốt đầu kỳ, thăm thấp');
+  await expect(page.locator('#explain-title')).toHaveText('Cách tính: Hốt tháng 7');
 });
+
+for (const [place, target] of [
+  ['curve dot', '#profit-curve .dot[data-month="25"]'],
+  ['table row', '#results-table tr[data-month="25"] td >> nth=0'],
+]) {
+  test(`a click on a ${place} selects the scenario in all 3 places`, async ({ page }) => {
+    await page.goto('/');
+    await page.locator(target!).click();
+    await expect(page.locator('#profit-bars .barrow[data-month="25"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#profit-curve .dot[data-month="25"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#results-table tr[data-month="25"]')).toHaveAttribute('data-selected', 'true');
+  });
+}
+
+for (const container of ['#profit-curve', '#results-table']) {
+  test(`Enter in ${container} selects the scenario and keeps the focus`, async ({ page }) => {
+    await page.goto('/');
+    const control = page.locator(container).getByRole('button', { name: /Hốt chót/ });
+    await control.focus();
+    await page.keyboard.press('Enter');
+    await expect(control).toHaveAttribute('aria-pressed', 'true');
+    await expect(control).toBeFocused();
+  });
+}
 
 test('the skip link is the first stop and jumps over the inputs', async ({ page }) => {
   await page.goto('/');

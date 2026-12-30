@@ -53,15 +53,11 @@ function setMembers(state: ScenarioState, members: number): ScenarioState {
 
 const presetMonth = (members: number, position: PresetPosition) => ({ start: 1, middle: Math.ceil(members / 2), end: members })[position];
 
+const DEFAULT_MONTH_GAPS = 4;
+
 export function buildDefaultScenarios(members: number): Scenario[] {
-  const middle = presetMonth(members, 'middle');
-  return [
-    { month: 1, bid: 'normal' },
-    { month: 1, bid: 'low' },
-    { month: middle, bid: 'normal' },
-    { month: middle, bid: 'low' },
-    { month: members, bid: 'normal' },
-  ];
+  const months = Array.from({ length: DEFAULT_MONTH_GAPS + 1 }, (_, i) => 1 + Math.round(((members - 1) * i) / DEFAULT_MONTH_GAPS));
+  return [...new Set(months)].map((month) => ({ month, bid: 'normal' }));
 }
 
 export function scenarioReducer(state: ScenarioState, action: ScenarioAction): ScenarioState {

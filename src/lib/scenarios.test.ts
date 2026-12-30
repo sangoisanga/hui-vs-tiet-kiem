@@ -42,9 +42,9 @@ describe('scenarioReducer', () => {
 
 describe('buildDefaultScenarios', () => {
   it.each([
-    { members: 25, expected: [normal(1), low(1), normal(13), low(13), normal(25)] },
-    { members: 3, expected: [normal(1), low(1), normal(2), low(2), normal(3)] },
-  ])('shows the first, middle and last month for $members members', ({ members, expected }) => {
+    { members: 25, expected: [normal(1), normal(7), normal(13), normal(19), normal(25)] },
+    { members: 3, expected: [normal(1), normal(2), normal(3)] },
+  ])('spreads normal bids from the first to the last month for $members members', ({ members, expected }) => {
     expect(buildDefaultScenarios(members)).toEqual(expected);
   });
 });

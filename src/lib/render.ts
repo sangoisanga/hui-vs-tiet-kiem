@@ -111,7 +111,9 @@ function tableRow(row: Row, savings: Outcome, selectedKey: string | undefined): 
     money(row, o.fee),
   ];
   const rowClass = [row.isSavings ? 'savings' : 'hui', row.isBest ? 'best' : ''].filter(Boolean).join(' ');
-  return `<tr class="${rowClass}" data-month="${o.scenario.month}" data-bid="${o.scenario.bid}" data-selected="${scenarioKey(o.scenario) === selectedKey}"><th scope="row">${row.label}${badge(row)}<small>${row.bidText}</small></th>${cells.map((cell) => `<td>${cell}</td>`).join('')}</tr>`;
+  const isSelected = scenarioKey(o.scenario) === selectedKey;
+  const select = `<button type="button" class="row-select" aria-pressed="${isSelected}">${row.label}</button>`;
+  return `<tr class="${rowClass}" data-month="${o.scenario.month}" data-bid="${o.scenario.bid}" data-selected="${isSelected}"><th scope="row">${select}${badge(row)}<small>${row.bidText}</small></th>${cells.map((cell) => `<td>${cell}</td>`).join('')}</tr>`;
 }
 
 const TABLE_HEAD = ['Phương án', 'Lời', 'So với tiết kiệm', 'Lời từ hụi', 'Lãi ngân hàng', 'Tiền hốt', 'Thăm trả', 'Tiền cò'];
@@ -175,7 +177,7 @@ export function renderCurve(view: ResultsView, keptToSavings: boolean, width: nu
   const dots = [...view.outcomes]
     .map((o) => {
       const isSelected = scenarioKey(o.scenario) === view.selectedKey;
-      return `<circle class="dot ${o.scenario.bid}${isSelected ? ' selected' : ''}" cx="${px(curve.xOf(o.scenario.month))}" cy="${px(curve.yOf(o.profit))}" r="${isSelected ? 7 : 5}"><title>${scenarioLabel(o.scenario, view.params.members)}: ${formatGainOrLoss(o.profit)}</title></circle>`;
+      return `<circle class="dot ${o.scenario.bid}${isSelected ? ' selected' : ''}" cx="${px(curve.xOf(o.scenario.month))}" cy="${px(curve.yOf(o.profit))}" r="${isSelected ? 7 : 5}" role="button" tabindex="0" aria-pressed="${isSelected}" data-month="${o.scenario.month}" data-bid="${o.scenario.bid}"><title>${scenarioLabel(o.scenario, view.params.members)}: ${formatGainOrLoss(o.profit)}</title></circle>`;
     })
     .join('');
   let breakEven = '';
@@ -184,7 +186,7 @@ export function renderCurve(view: ResultsView, keptToSavings: boolean, width: nu
     const isNearRightEdge = x > plot.right - 60;
     breakEven = `<line class="break-even" x1="${px(x)}" x2="${px(x)}" y1="${px(plot.top)}" y2="${px(plot.bottom)}" /><text class="axis strong" text-anchor="${isNearRightEdge ? 'end' : 'start'}" x="${px(isNearRightEdge ? x - 6 : x + 6)}" y="${px(plot.bottom - 6)}">tháng ${curve.breakEvenMonth}</text>`;
   }
-  const svg = `<svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="Lời theo tháng hốt, thăm thường">
+  const svg = `<svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="group" aria-label="Lời theo tháng hốt, thăm thường">
     <line class="zero-line" x1="${plot.left}" x2="${plot.right}" y1="${px(curve.zeroY)}" y2="${px(curve.zeroY)}" />
     <text class="axis" x="${plot.left - 6}" y="${px(curve.zeroY + 4)}" text-anchor="end">0</text>
     <line class="baseline-line" x1="${plot.left}" x2="${plot.right}" y1="${px(curve.baselineY)}" y2="${px(curve.baselineY)}" />

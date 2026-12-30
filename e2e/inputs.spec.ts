@@ -19,15 +19,15 @@ test.describe('month chips at desktop width', () => {
 
     await page.getByRole('button', { name: 'Xóa tháng 13', exact: true }).click();
     await expect(page.locator(tableRow(13, 'normal'))).toHaveCount(0);
-    await expect(page.locator(tableRow(13, 'low'))).toHaveCount(1);
+    await expect(page.locator(tableRow(7, 'normal'))).toHaveCount(1);
   });
 
   test('Enter adds a month and a duplicate shows an error', async ({ page }) => {
     await page.goto('/');
     const monthField = page.getByLabel('Tháng hốt', { exact: true });
-    await monthField.fill('13');
+    await monthField.fill('25');
     await monthField.press('Enter');
-    await expect(page.locator('#month-error')).toHaveText('Đã có tháng 13');
+    await expect(page.locator('#month-error')).toHaveText('Đã có tháng 25');
   });
 
   test('focus moves to the next chip after a removal', async ({ page }) => {
@@ -79,10 +79,10 @@ test.describe('month chips at desktop width', () => {
 
   test('a preset that can add nothing is marked disabled until a month is removed', async ({ page }) => {
     await page.goto('/');
-    const start = page.getByRole('button', { name: 'Đầu', exact: true });
-    await expect(start).toHaveAttribute('aria-disabled', 'true');
-    await page.getByRole('button', { name: 'Xóa tháng 1', exact: true }).click();
-    await expect(start).toHaveAttribute('aria-disabled', 'false');
+    const end = page.getByRole('button', { name: 'Cuối', exact: true });
+    await expect(end).toHaveAttribute('aria-disabled', 'true');
+    await page.getByRole('button', { name: 'Xóa tháng 25', exact: true }).click();
+    await expect(end).toHaveAttribute('aria-disabled', 'false');
   });
 
   test('a month after the last one shows an error and adds nothing', async ({ page }) => {
@@ -98,10 +98,11 @@ test.describe('month chips at desktop width', () => {
 
   test('fewer members drop the months after the last one and the low bid of the last month', async ({ page }) => {
     await page.goto('/');
+    await page.getByRole('button', { name: 'Đổi tháng 13 sang thăm thấp' }).click();
     await page.locator('#members').fill('20');
     await page.locator('#members').press('Tab');
     await expect(page.locator(tableRow(25, 'normal'))).toHaveCount(0);
-    await expect(page.locator(tableRow(13, 'normal'))).toHaveCount(1);
+    await expect(page.locator(tableRow(13, 'low'))).toHaveCount(1);
 
     await page.locator('#members').fill('13');
     await page.locator('#members').press('Tab');
@@ -119,7 +120,7 @@ test.describe('month chips at desktop width', () => {
     await page.getByRole('button', { name: 'Về giả định ban đầu' }).click();
     await expect(page.locator('#contribution')).toHaveValue('5');
     await expect(page.locator(tableRow(16, 'normal'))).toHaveCount(0);
-    await expect(page.locator(tableRow(1, 'low'))).toHaveCount(1);
+    await expect(page.locator(tableRow(7, 'normal'))).toHaveCount(1);
   });
 });
 
